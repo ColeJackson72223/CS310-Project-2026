@@ -7,7 +7,7 @@ import java.util.*;
 import java.time.temporal.ChronoUnit;
 import java.time.format.DateTimeFormatter;
 
-// Hello is this thing on? Jeremiah Brand speaking!
+// Hello is this thing on? Jeremiah Brand speaking! Try again!
 
 public class Main {
 
