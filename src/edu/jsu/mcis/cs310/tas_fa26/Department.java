@@ -10,15 +10,16 @@ package edu.jsu.mcis.cs310.tas_fa26;
  */
 public class Department {
     
-    private final String id, description, terminalid;
+    private final int id;
+    private final String description, terminalid;
     
-    public Department(String id, String description, String terminalid) {
+    public Department(int id, String description, String terminalid) {
         this.id = id;
         this.description = description;
         this.terminalid = terminalid;
     }
     
-    public String getId() {
+    public int getId() {
         return id;
     }
 
