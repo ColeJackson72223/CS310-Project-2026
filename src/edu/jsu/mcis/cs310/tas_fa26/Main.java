@@ -7,6 +7,8 @@ import java.util.*;
 import java.time.temporal.ChronoUnit;
 import java.time.format.DateTimeFormatter;
 
+//Isaac was able to set up properly.
+
 public class Main {
 
     public static void main(String[] args) {
@@ -23,8 +25,12 @@ public class Main {
         // Output should be: "Test Badge: #C4F37EFF (Welch, Travis C)"
         
         System.err.println("Test Badge: " + b.toString());
+
         
         // BRADEN PIERCE 
+
+
+        /// Mike edit
 
     }
 
