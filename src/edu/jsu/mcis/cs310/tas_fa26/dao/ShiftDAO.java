@@ -63,13 +63,9 @@ public class ShiftDAO {
                         data.put("lunchthreshold", rs.getString("lunchthreshold"));
 
                         shift = new Shift(data);
-
                     }
-
                 }
-
             }
-
         } catch (SQLException e) {
 
             throw new DAOException(e.getMessage());
@@ -91,12 +87,8 @@ public class ShiftDAO {
                     throw new DAOException(e.getMessage());
                 }
             }
-
-        }
-
-        return shift;
-
-    }
+         }
+        return shift; }
 
     public Shift find(Badge badge) {
 
@@ -113,7 +105,6 @@ public class ShiftDAO {
 
                 ps = conn.prepareStatement(QUERY_FIND_BY_BADGE);
                 ps.setString(1, badge.getId());
-
                 boolean hasresults = ps.execute();
 
                 if (hasresults) {
@@ -153,11 +144,7 @@ public class ShiftDAO {
                     throw new DAOException(e.getMessage());
                 }
             }
-
         }
-
         return shift;
-
     }
-
 }
