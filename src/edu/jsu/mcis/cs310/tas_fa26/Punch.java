@@ -72,7 +72,7 @@ public class Punch {
         
         StringBuilder s = new StringBuilder();
         
-        s.append('#').append(badge.getID()).append(' ');
+        s.append('#').append(id).append(' ');
         s.append(punchtype).append(": ");
         s.append(originaltimestamp.format(formatter));
         
