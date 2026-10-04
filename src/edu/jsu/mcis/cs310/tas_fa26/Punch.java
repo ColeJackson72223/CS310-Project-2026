@@ -72,11 +72,15 @@ public class Punch {
         
         StringBuilder s = new StringBuilder();
         
-        s.append('#').append(id).append(' ');
+        s.append('#').append(badge.getId()).append(' ');
         s.append(punchtype).append(": ");
         s.append(originaltimestamp.format(formatter));
         
         return s.toString();
+        
+    }
+    
+    public void adjust(Shift s){
         
     }
     

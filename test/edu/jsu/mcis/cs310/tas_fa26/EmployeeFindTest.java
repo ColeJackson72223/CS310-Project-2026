@@ -81,4 +81,19 @@ public class EmployeeFindTest {
 
     }
     
+    @Test
+    public void testFindEmployee5() {
+        
+        EmployeeDAO employeeDAO = daoFactory.getEmployeeDAO();
+
+        /* Retrieve Employee from Database (by ID) */
+
+        Employee e5 = employeeDAO.find(64);
+
+        /* Compare to Expected Values */
+        
+        assertEquals("ID #64: Melia, Ali J (#8D9E5710), Type: Full-Time, Department: Assembly, Active: 05/07/2016", e5.toString());
+
+    }
+    
 }

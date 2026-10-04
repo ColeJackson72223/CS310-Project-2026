@@ -61,4 +61,34 @@ public class BadgeFindTest {
 
     }
     
+    @Test
+    public void testFindBadge4() {
+        
+        BadgeDAO badgeDAO = daoFactory.getBadgeDAO();
+
+        /* Retrieve Badges from Database */
+
+        Badge b4 = badgeDAO.find("FCE87D9F");
+
+        /* Compare to Expected Values */
+        
+        assertEquals("#FCE87D9F (Tucker, Janice W)", b4.toString());
+
+    }
+    
+    @Test
+    public void testFindBadge5() {
+        
+        BadgeDAO badgeDAO = daoFactory.getBadgeDAO();
+
+        /* Retrieve Badges from Database */
+
+        Badge b5 = badgeDAO.find("76118CDC");
+
+        /* Compare to Expected Values */
+        
+        assertEquals("#76118CDC (Kaiser, Fay H)", b5.toString());
+
+    }
+    
 }
