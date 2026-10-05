@@ -3,6 +3,7 @@ package edu.jsu.mcis.cs310.tas_fa26.dao;
 import edu.jsu.mcis.cs310.tas_fa26.Badge;
 import edu.jsu.mcis.cs310.tas_fa26.EventType;
 import edu.jsu.mcis.cs310.tas_fa26.Punch;
+import edu.jsu.mcis.cs310.tas_fa26.Employee;
 import java.sql.*;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -208,6 +209,139 @@ public class PunchDAO {
         
         return punches;
     }
+    public int create(Punch punch) {
+
+    int punchid = 0;
+
+    PreparedStatement ps = null;
+    ResultSet rs = null;
+
+    try {
+
+        Connection conn = daoFactory.getConnection();
+
+        if (conn.isValid(0)) {
+
+            /*
+             * Administrative punches (terminal ID 0) are
+             * automatically authorized.
+             *
+             * Otherwise, verify that the punch originated
+             * from the employee's department terminal.
+             */
+            boolean authorized = false;
+
+            if (punch.getTerminalid() == 0) {
+
+                authorized = true;
+
+            } else {
+
+                Employee employee =
+                        daoFactory.getEmployeeDAO().find(punch.getBadge());
+
+                if (employee != null &&
+                    employee.getDepartment() != null) {
+
+                    String departmentTerminal =
+                            employee.getDepartment().getTerminalid();
+
+                    if (departmentTerminal != null &&
+                        departmentTerminal.equals(
+                                String.valueOf(punch.getTerminalid()))) {
+
+                        authorized = true;
+
+                    }
+
+                }
+
+            }
+
+            if (!authorized) {
+                return 0;
+            }
+
+            String query =
+                    "INSERT INTO event "
+                    + "(terminalid, badgeid, timestamp, eventtypeid) "
+                    + "VALUES (?, ?, ?, ?)";
+
+            ps = conn.prepareStatement(
+                    query,
+                    Statement.RETURN_GENERATED_KEYS
+            );
+
+            ps.setInt(1, punch.getTerminalid());
+            ps.setString(2, punch.getBadge().getId());
+            ps.setTimestamp(
+                    3,
+                    Timestamp.valueOf(punch.getOriginaltimestamp())
+            );
+
+            int eventtypeid;
+
+            if (null == punch.getPunchtype()) {
+                
+                eventtypeid = 2;
+
+            } else switch (punch.getPunchtype()) {
+                case CLOCK_OUT:
+                    eventtypeid = 0;
+                    break;
+                case CLOCK_IN:
+                    eventtypeid = 1;
+                    break;
+                default:
+                    eventtypeid = 2;
+                    break;
+            }
+
+            ps.setInt(4, eventtypeid);
+
+            int rows = ps.executeUpdate();
+
+            if (rows > 0) {
+
+                rs = ps.getGeneratedKeys();
+
+                if (rs.next()) {
+
+                    punchid = rs.getInt(1);
+
+                }
+
+            }
+
+        }
+
+    } catch (SQLException e) {
+
+        return 0;
+
+    } finally {
+
+        if (rs != null) {
+            try {
+                rs.close();
+            } catch (SQLException e) {
+                throw new DAOException(e.getMessage());
+            }
+        }
+
+        if (ps != null) {
+            try {
+                ps.close();
+            } catch (SQLException e) {
+                throw new DAOException(e.getMessage());
+            }
+        }
+
+    }
+
+    return punchid;
+
+}
 }
 
 

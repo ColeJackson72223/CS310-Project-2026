@@ -57,7 +57,7 @@ public class PunchCreateTest {
 
         rts = p2.getOriginaltimestamp();
 
-        assertEquals(terminalid, p2.getTerminalid());
+        assertEquals(Integer.valueOf(terminalid), p2.getTerminalid());
         assertEquals(punchtype, p2.getPunchtype());
         assertEquals(ots.format(dtf), rts.format(dtf));
 
