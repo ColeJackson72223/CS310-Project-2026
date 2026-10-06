@@ -69,12 +69,11 @@ public class Punch {
         
         DateTimeFormatter formatter = 
                 DateTimeFormatter.ofPattern("EEE MM/dd/yyyy HH:mm:ss");
-        
         StringBuilder s = new StringBuilder();
         
         s.append('#').append(badge.getId()).append(' ');
         s.append(punchtype).append(": ");
-        s.append(originaltimestamp.format(formatter));
+        s.append(originaltimestamp.format(formatter).toUpperCase());
         
         return s.toString();
         
