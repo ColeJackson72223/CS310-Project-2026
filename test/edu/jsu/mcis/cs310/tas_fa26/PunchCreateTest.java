@@ -62,5 +62,72 @@ public class PunchCreateTest {
         assertEquals(ots.format(dtf), rts.format(dtf));
 
     }
+    
+     @Test
+    public void testCreateAuthorized() {
+        PunchDAO punchDAO = daoFactory.getPunchDAO();
+        BadgeDAO badgeDAO = daoFactory.getBadgeDAO();
+
+        Punch p1 = new Punch(
+            103,
+            badgeDAO.find("021890C0"),
+            EventType.CLOCK_IN
+        );
+        int punchid = punchDAO.create(p1);
+        assertTrue(punchid > 0);
+        Punch p2 = punchDAO.find(punchid);
+        assertNotNull(p2);
+        assertEquals("021890C0", p2.getBadge().getId());
+        assertEquals(Integer.valueOf(103), p2.getTerminalid());
+        assertEquals(EventType.CLOCK_IN, p2.getPunchtype());
+    }
+        @Test
+    public void testCreateUnauthorized() {
+        PunchDAO punchDAO = daoFactory.getPunchDAO();
+        BadgeDAO badgeDAO = daoFactory.getBadgeDAO();
+        Punch p1 = new Punch(
+            999,
+            badgeDAO.find("021890C0"),
+            EventType.CLOCK_IN
+        );
+        int punchid = punchDAO.create(p1);
+        assertEquals(0, punchid);
+    }
+    @Test
+    public void testCreateAdmin() {
+        PunchDAO punchDAO = daoFactory.getPunchDAO();
+        BadgeDAO badgeDAO = daoFactory.getBadgeDAO();
+        Punch p1 = new Punch(
+            0,
+            badgeDAO.find("021890C0"),
+            EventType.CLOCK_IN
+        );
+        int punchid = punchDAO.create(p1);
+        assertTrue(punchid > 0);
+        Punch p2 = punchDAO.find(punchid);
+        assertNotNull(p2);
+        assertEquals("021890C0", p2.getBadge().getId());
+        assertEquals(Integer.valueOf(0), p2.getTerminalid());
+        assertEquals(EventType.CLOCK_IN, p2.getPunchtype());
+    }
+    @Test
+    public void testCreateClockOutPunch() {
+        PunchDAO punchDAO = daoFactory.getPunchDAO();
+        BadgeDAO badgeDAO = daoFactory.getBadgeDAO();
+        Punch p1 = new Punch(
+            103,
+            badgeDAO.find("021890C0"),
+            EventType.CLOCK_OUT
+        );
+        int punchid = punchDAO.create(p1);
+        assertTrue(punchid > 0);
+        Punch p2 = punchDAO.find(punchid);
+        assertNotNull(p2);
+        assertEquals("021890C0", p2.getBadge().getId());
+        assertEquals(Integer.valueOf(103), p2.getTerminalid());
+        assertEquals(EventType.CLOCK_OUT, p2.getPunchtype());
+    }
+
+
 
 }

@@ -221,28 +221,17 @@ public class PunchDAO {
         Connection conn = daoFactory.getConnection();
 
         if (conn.isValid(0)) {
-
-            /*
-             * Administrative punches (terminal ID 0) are
-             * automatically authorized.
-             *
-             * Otherwise, verify that the punch originated
-             * from the employee's department terminal.
-             */
             boolean authorized = false;
 
             if (punch.getTerminalid() == 0) {
 
                 authorized = true;
-
             } else {
-
                 Employee employee =
                         daoFactory.getEmployeeDAO().find(punch.getBadge());
 
                 if (employee != null &&
                     employee.getDepartment() != null) {
-
                     String departmentTerminal =
                             employee.getDepartment().getTerminalid();
 
@@ -251,11 +240,8 @@ public class PunchDAO {
                                 String.valueOf(punch.getTerminalid()))) {
 
                         authorized = true;
-
                     }
-
                 }
-
             }
 
             if (!authorized) {
@@ -266,25 +252,19 @@ public class PunchDAO {
                     "INSERT INTO event "
                     + "(terminalid, badgeid, timestamp, eventtypeid) "
                     + "VALUES (?, ?, ?, ?)";
-
             ps = conn.prepareStatement(
                     query,
                     Statement.RETURN_GENERATED_KEYS
             );
-
             ps.setInt(1, punch.getTerminalid());
             ps.setString(2, punch.getBadge().getId());
             ps.setTimestamp(
                     3,
                     Timestamp.valueOf(punch.getOriginaltimestamp())
             );
-
             int eventtypeid;
-
             if (null == punch.getPunchtype()) {
-                
                 eventtypeid = 2;
-
             } else switch (punch.getPunchtype()) {
                 case CLOCK_OUT:
                     eventtypeid = 0;
@@ -296,11 +276,8 @@ public class PunchDAO {
                     eventtypeid = 2;
                     break;
             }
-
             ps.setInt(4, eventtypeid);
-
             int rows = ps.executeUpdate();
-
             if (rows > 0) {
 
                 rs = ps.getGeneratedKeys();
@@ -308,17 +285,11 @@ public class PunchDAO {
                 if (rs.next()) {
 
                     punchid = rs.getInt(1);
-
                 }
-
             }
-
         }
-
     } catch (SQLException e) {
-
         return 0;
-
     } finally {
 
         if (rs != null) {
@@ -328,7 +299,7 @@ public class PunchDAO {
                 throw new DAOException(e.getMessage());
             }
         }
-
+        
         if (ps != null) {
             try {
                 ps.close();
@@ -336,11 +307,8 @@ public class PunchDAO {
                 throw new DAOException(e.getMessage());
             }
         }
-
     }
-
     return punchid;
-
 }
 }
 
