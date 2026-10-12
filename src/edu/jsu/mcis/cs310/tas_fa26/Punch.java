@@ -1,5 +1,6 @@
 package edu.jsu.mcis.cs310.tas_fa26;
 
+import java.time.DayOfWeek;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
@@ -80,6 +81,53 @@ public class Punch {
     }
     
     public void adjust(Shift s){
+        LocalDateTime old = originaltimestamp;
+        LocalDateTime adjusted = old;
+        
+        LocalDateTime shiftStart = old.with(s.getShiftstart().withSecond(0).withNano(0));
+        LocalDateTime shiftStop = old.with(s.getShiftstop().withSecond(0).withNano(0));
+        LocalDateTime lunchStart = old.with(s.getLunchstart().withSecond(0).withNano(0));
+        LocalDateTime lunchStop = old.with(s.getLunchstop().withSecond(0).withNano(0));
+        
+        int roundInterval = s.getRoundinterval();
+        int gracePeriod = s.getGraceperiod();
+        int dockPenalty = s.getDockpenalty();
+        
+        DayOfWeek day = old.getDayOfWeek();
+        
+        if (punchtype == EventType.TIME_OUT){
+            
+            adjustedtimestamp = old;
+            adjustmenttype = PunchAdjustmentType.NONE;
+            
+        }
+        
+        if (punchtype == EventType.CLOCK_OUT){
+            
+            if (day == DayOfWeek.SATURDAY || day == DayOfWeek.SUNDAY){
+                
+                adjustedtimestamp = old;
+                adjustmenttype = PunchAdjustmentType.SHIFT_STOP;
+                
+            }
+        }
+        
+        if (punchtype == EventType.CLOCK_IN){
+            
+            if (day == DayOfWeek.SATURDAY || day == DayOfWeek.SUNDAY){
+                
+                adjustedtimestamp = old;
+                adjustmenttype = PunchAdjustmentType.SHIFT_START;
+                
+            }
+            
+            else{
+                
+                if (old.isBefore(shiftStart)){
+                    
+                }
+            }
+        }
         
     }
     
