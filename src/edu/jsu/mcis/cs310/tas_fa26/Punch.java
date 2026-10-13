@@ -100,37 +100,127 @@ public class Punch {
             
             adjustedtimestamp = old;
             adjustmenttype = PunchAdjustmentType.NONE;
-            
+            return;
         }
         
-        if (punchtype == EventType.CLOCK_OUT){
-            
-            if (day == DayOfWeek.SATURDAY || day == DayOfWeek.SUNDAY){
-                
-                adjustedtimestamp = old;
-                adjustmenttype = PunchAdjustmentType.SHIFT_STOP;
-                
-            }
-        }
+        boolean weekend =
+                day == DayOfWeek.SATURDAY ||
+                day == DayOfWeek.SUNDAY;
+        
+        if (!weekend) {
         
         if (punchtype == EventType.CLOCK_IN){
             
-            if (day == DayOfWeek.SATURDAY || day == DayOfWeek.SUNDAY){
-                
-                adjustedtimestamp = old;
-                adjustmenttype = PunchAdjustmentType.SHIFT_START;
-                
-            }
+           if(!old.isAfter(shiftStart)
+                   &&!old.isBefore(
+                          shiftStart.minusMinutes(roundInterval))) {
+              adjusted = shiftStart;
+              adjustmenttype = PunchAdjustmentType.SHIFT_START;
+              
+           }
+           
+        else if (!old.isBefore(lunchStart)
+                && !old.isAfter(lunchStop)) {
             
-            else{
-                
-                if (old.isBefore(shiftStart)){
+            adjusted = lunchStop;
+            adjustmenttype = PunchAdjustmentType.LUNCH_STOP;
+        }
+        
+        else if (old.isAfter(shiftStart)
+                && !old.isAfter(
+                        shiftStart.plusMinutes(gracePeriod)))  {
+        
+            adjusted = shiftStart;
+            adjustmenttype = PunchAdjustmentType.SHIFT_START;
+        }
+           
+         else if (old.isAfter(
+                         shiftStart.plusMinutes(gracePeriod))
+                && !old.isAfter(
+                        shiftStart.plusMinutes(dockPenalty)))  {
+        
+            adjusted = shiftStart.plusMinutes(dockPenalty);
+            adjustmenttype = PunchAdjustmentType.SHIFT_DOCK;
+        }
+        
+         else {
+             adjustmenttype = PunchAdjustmentType.INTERVAL_ROUND;
+         }
+         }
+        
+        
+         else if (punchtype == EventType.CLOCK_OUT){
+            
+             if (!old.isBefore(shiftStop)
+                     && !old.isAfter(
+                             shiftStop.plusMinutes(roundInterval))) {
+                 
+                 adjusted = shiftStop;
+                 adjustmenttype = PunchAdjustmentType.SHIFT_STOP;
                     
                 }
+             
+             else if (!old.isBefore(lunchStart)
+                     && !old.isAfter(lunchStop)) {
+                 
+                 adjusted = lunchStart;
+                 adjustmenttype = PunchAdjustmentType.LUNCH_START;
+                    
+                }
+             
+              else if (!old.isBefore(shiftStop)
+                     && !old.isBefore(
+                             shiftStop.minusMinutes(gracePeriod))) {
+                 
+                 adjusted = shiftStop;
+                 adjustmenttype = PunchAdjustmentType.SHIFT_STOP;
+                    
+                }
+             
+              else if (!old.isBefore(
+                      shiftStop.minusMinutes(gracePeriod))
+                     && !old.isBefore(
+                             shiftStop.minusMinutes(dockPenalty))) {
+                 
+                 adjusted = shiftStop.minusMinutes(dockPenalty);
+                 adjustmenttype = PunchAdjustmentType.SHIFT_DOCK;
+                    
+                }
+             
+              else {
+                  adjustmenttype = PunchAdjustmentType.INTERVAL_ROUND;
+              }
             }
         }
         
-    }
+        if (weekend ||
+                adjustmenttype == PunchAdjustmentType.INTERVAL_ROUND) {
+            
+            long intervalSeconds = roundInterval * 60L;
+            
+            long secondsOfDay =
+                    old.toLocalTime().toSecondOfDay();
+            
+            long roundedSeconds =
+                    Math.round((double) secondsOfDay / intervalSeconds)
+                    * intervalSeconds;
+            
+            adjusted = old.toLocalDate()
+                    .atStartOfDay()
+                    .plusSeconds(roundedSeconds);
+            
+            if (adjusted.equals(old.withSecond(0).withNano(0))) {
+                adjustmenttype = PunchAdjustmentType.NONE;
+            }
+            else {
+                adjustmenttype = PunchAdjustmentType.INTERVAL_ROUND;
+            }
+            }
+        
+        adjustedtimestamp = adjusted.withSecond(0).withNano(0);
+            }
+        }
+
     
     @Override
     public String toString() {
