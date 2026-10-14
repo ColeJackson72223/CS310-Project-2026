@@ -219,7 +219,29 @@ public class Punch {
         
         adjustedtimestamp = adjusted.withSecond(0).withNano(0);
             }
+    
+    
+        public String printAdjusted() {
+
+        DateTimeFormatter formatter =
+                DateTimeFormatter.ofPattern("EEE MM/dd/yyyy HH:mm:ss");
+
+        StringBuilder s = new StringBuilder();
+
+        s.append('#').append(badge.getId()).append(' ');
+        s.append(punchtype).append(": ");
+
+        if (adjustedtimestamp == null) {
+            s.append(originaltimestamp.format(formatter).toUpperCase());
+        } else {
+            s.append(adjustedtimestamp.format(formatter).toUpperCase());
+            s.append(" (").append(adjustmenttype).append(')');
         }
+
+        return s.toString();
+}
+
+        
 
     
     @Override
@@ -228,5 +250,6 @@ public class Punch {
         return printOriginal();
     }
       
-}
 
+
+}
