@@ -111,23 +111,23 @@ public class Punch {
         
         if (punchtype == EventType.CLOCK_IN){
             
-           if(!old.isAfter(shiftStart)
-                   &&!old.isBefore(
+           if(old.isBefore(shiftStart)
+                   &&old.isAfter(
                           shiftStart.minusMinutes(roundInterval))) {
               adjusted = shiftStart;
               adjustmenttype = PunchAdjustmentType.SHIFT_START;
               
            }
            
-        else if (!old.isBefore(lunchStart)
-                && !old.isAfter(lunchStop)) {
+        else if (old.isAfter(lunchStart)
+                && old.isBefore(lunchStop)) {
             
             adjusted = lunchStop;
             adjustmenttype = PunchAdjustmentType.LUNCH_STOP;
         }
         
         else if (old.isAfter(shiftStart)
-                && !old.isAfter(
+                && old.isBefore(
                         shiftStart.plusMinutes(gracePeriod)))  {
         
             adjusted = shiftStart;
@@ -136,7 +136,7 @@ public class Punch {
            
          else if (old.isAfter(
                          shiftStart.plusMinutes(gracePeriod))
-                && !old.isAfter(
+                && old.isBefore(
                         shiftStart.plusMinutes(dockPenalty)))  {
         
             adjusted = shiftStart.plusMinutes(dockPenalty);
@@ -151,8 +151,9 @@ public class Punch {
         
          else if (punchtype == EventType.CLOCK_OUT){
             
-             if (!old.isBefore(shiftStop)
-                     && !old.isAfter(
+             
+             if (old.isAfter(shiftStop)
+                     && old.isBefore(
                              shiftStop.plusMinutes(roundInterval))) {
                  
                  adjusted = shiftStop;
@@ -160,16 +161,16 @@ public class Punch {
                     
                 }
              
-             else if (!old.isBefore(lunchStart)
-                     && !old.isAfter(lunchStop)) {
+             else if (old.isAfter(lunchStart)
+                     && old.isBefore(lunchStop)) {
                  
                  adjusted = lunchStart;
                  adjustmenttype = PunchAdjustmentType.LUNCH_START;
                     
                 }
              
-              else if (!old.isBefore(shiftStop)
-                     && !old.isBefore(
+              else if (old.isBefore(shiftStop)
+                     && old.isAfter(
                              shiftStop.minusMinutes(gracePeriod))) {
                  
                  adjusted = shiftStop;
@@ -177,10 +178,9 @@ public class Punch {
                     
                 }
              
-              else if (!old.isBefore(
-                      shiftStop.minusMinutes(gracePeriod))
-                     && !old.isBefore(
-                             shiftStop.minusMinutes(dockPenalty))) {
+              else if (old.isBefore(shiftStop.minusMinutes(gracePeriod))
+                      && (old.isAfter(shiftStop.minusMinutes(roundInterval))
+                      || old.isEqual(shiftStop.minusMinutes(roundInterval)))) {
                  
                  adjusted = shiftStop.minusMinutes(dockPenalty);
                  adjustmenttype = PunchAdjustmentType.SHIFT_DOCK;
@@ -219,6 +219,29 @@ public class Punch {
         
         adjustedtimestamp = adjusted.withSecond(0).withNano(0);
             }
+    
+    
+        public String printAdjusted() {
+
+        DateTimeFormatter formatter =
+                DateTimeFormatter.ofPattern("EEE MM/dd/yyyy HH:mm:ss");
+
+        StringBuilder s = new StringBuilder();
+
+        s.append('#').append(badge.getId()).append(' ');
+        s.append(punchtype).append(": ");
+
+        if (adjustedtimestamp == null) {
+            s.append(originaltimestamp.format(formatter).toUpperCase());
+        } else {
+            s.append(adjustedtimestamp.format(formatter).toUpperCase());
+            s.append(" (").append(adjustmenttype).append(')');
+        }
+
+        return s.toString();
+}
+
+        
 
     
     @Override
@@ -227,5 +250,6 @@ public class Punch {
         return printOriginal();
     }
       
-}
 
+
+}
