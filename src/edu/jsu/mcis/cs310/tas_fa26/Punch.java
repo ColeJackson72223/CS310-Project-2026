@@ -146,7 +146,7 @@ public class Punch {
          else {
              adjustmenttype = PunchAdjustmentType.INTERVAL_ROUND;
          }
-         }
+        }
         
         
          else if (punchtype == EventType.CLOCK_OUT){
@@ -219,7 +219,6 @@ public class Punch {
         
         adjustedtimestamp = adjusted.withSecond(0).withNano(0);
             }
-        }
 
     
     @Override
