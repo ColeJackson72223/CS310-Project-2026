@@ -145,4 +145,64 @@ public class JSONTest {
 
     }
 
+    @Test
+    public void testJSONEmptyPunchList() {
+
+        // Test converting an empty punch list to JSON
+        ArrayList<Punch> punches = new ArrayList<>();
+
+        String actualJSON =
+                DAOUtility.getPunchListAsJSON(punches);
+
+        assertEquals("[]", actualJSON);
+    }
+
+    @Test
+    public void testJSONSinglePunch() throws Exception {
+
+        // Retrieve one real punch from the database
+        PunchDAO punchDAO = daoFactory.getPunchDAO();
+        ShiftDAO shiftDAO = daoFactory.getShiftDAO();
+
+        Punch punch = punchDAO.find(3634);
+
+        assertNotNull(punch);
+
+        Shift shift = shiftDAO.find(punch.getBadge());
+        assertNotNull(shift);
+
+        punch.adjust(shift);
+
+        ArrayList<Punch> punches = new ArrayList<>();
+        punches.add(punch);
+
+        String actualJSON =
+                DAOUtility.getPunchListAsJSON(punches);
+
+        JsonArray actual = (JsonArray)
+                Jsoner.deserialize(actualJSON);
+
+        assertEquals(1, actual.size());
+
+        JsonObject jsonPunch = (JsonObject) actual.get(0);
+
+        assertEquals("3634", jsonPunch.get("id"));
+        assertEquals("104", jsonPunch.get("terminalid"));
+        assertEquals("28DC3FB8", jsonPunch.get("badgeid"));
+
+        assertEquals(
+                "FRI 09/07/2018 06:50:35",
+                jsonPunch.get("originaltimestamp"));
+
+        assertEquals(
+                "FRI 09/07/2018 07:00:00",
+                jsonPunch.get("adjustedtimestamp"));
+
+        assertEquals("Shift Start",
+                jsonPunch.get("adjustmenttype"));
+
+        assertEquals("CLOCK IN",
+                jsonPunch.get("punchtype"));
+    }
+
 }
