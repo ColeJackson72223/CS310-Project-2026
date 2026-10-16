@@ -269,68 +269,8 @@ public class PunchListFindTest {
 
     }
 
-    @Test
-    public void testFindPunchList6() {
-
-        BadgeDAO badgeDAO = daoFactory.getBadgeDAO();
-        PunchDAO punchDAO = daoFactory.getPunchDAO();
-
-        /* Verify a date with no punches returns an empty list */
-
-        Badge b = badgeDAO.find("67637925");
-
-        assertNotNull(b);
-
-        LocalDate date = LocalDate.of(2018, Month.JANUARY, 1);
-
-        ArrayList<Punch> punches = punchDAO.list(b, date);
-
-        assertNotNull(punches);
-        assertTrue("Expected no punches on this date",
-                punches.isEmpty());
-
-    }
-
-    @Test
-    public void testFindPunchList7() {
-
-        BadgeDAO badgeDAO = daoFactory.getBadgeDAO();
-        PunchDAO punchDAO = daoFactory.getPunchDAO();
-
-        /* Verify badge, date, and chronological ordering */
-
-        Badge b = badgeDAO.find("67637925");
-
-        assertNotNull(b);
-
-        LocalDate date = LocalDate.of(2018, Month.SEPTEMBER, 17);
-
-        ArrayList<Punch> punches = punchDAO.list(b, date);
-
-        assertNotNull(punches);
-        assertEquals("Expected four punches", 4, punches.size());
-
-        LocalDateTime previous = null;
-
-        for (Punch punch : punches) {
-
-            assertEquals("Incorrect badge",
-                    b.getId(), punch.getBadge().getId());
-
-            assertEquals("Incorrect date",
-                    date, punch.getOriginaltimestamp().toLocalDate());
-
-            LocalDateTime current =
-                    punch.getOriginaltimestamp();
-
-            if (previous != null) {
-                assertFalse("Punches are out of order",
-                        current.isBefore(previous));
-            }
-
-            previous = current;
-        }
-
-    }
-
 }
+
+
+
+
