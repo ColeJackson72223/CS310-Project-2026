@@ -70,6 +70,44 @@ public final class DAOUtility {
 
         return Jsoner.serialize(jsonArray);
     }
+    
+public static String getPunchListPlusTotalsAsJSON(ArrayList<Punch> punchlist, Shift shift) {
+
+    ArrayList<HashMap<String, String>> jsonData = new ArrayList<>();
+
+    
+    for (Punch p : punchlist) {
+
+        HashMap<String, String> punchData = new HashMap<>();
+
+        punchData.put("id", String.valueOf(p.getId()));
+        punchData.put("badgeid", String.valueOf(p.getBadge().getId()));
+        punchData.put("terminalid", String.valueOf(p.getTerminalid()));
+        punchData.put("punchtype", String.valueOf(p.getPunchtype()));
+        punchData.put("adjustmenttype", String.valueOf(p.getAdjustmenttype()));
+        punchData.put("originaltimestamp", String.valueOf(p.printOriginal()));
+        punchData.put("adjustedtimestamp", String.valueOf(p.printAdjusted()));
+
+        jsonData.add(punchData);
+    }
+
+    
+    int totalMinutes = calculateTotalMinutes(punchlist, shift);
+    double absenteeism = calculateAbsenteeism(punchlist, shift);
+
+    
+    HashMap<String, Object> json = new HashMap<>();
+
+    json.put("absenteeism", String.format("%.2f%%", absenteeism));
+    json.put("totalminutes", String.valueOf(totalMinutes));
+    json.put("punchlist", jsonData);
+
+    return Jsoner.serialize(json);
+}
 }
 
-//code above by Brayden H.
+//code above by Brayden H. and Jeremiah Brand
+
+    
+        
+            
