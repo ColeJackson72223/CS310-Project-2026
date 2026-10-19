@@ -85,7 +85,7 @@ public static String getPunchListPlusTotalsAsJSON(ArrayList<Punch> punchlist, Sh
 
         HashMap<String, String> punchData = new HashMap<>();
 
-        punchData.put("id", String.valueOf(p.getId()));
+        punchData.put("id", String.valueOf(p.getID()));
         punchData.put("badgeid", String.valueOf(p.getBadge().getId()));
         punchData.put("terminalid", String.valueOf(p.getTerminalid()));
         punchData.put("punchtype", String.valueOf(p.getPunchtype()));
