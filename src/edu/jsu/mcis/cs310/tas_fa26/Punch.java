@@ -136,8 +136,9 @@ public class Punch {
            
          else if (old.isAfter(
                          shiftStart.plusMinutes(gracePeriod))
-                && old.isBefore(
-                        shiftStart.plusMinutes(dockPenalty)))  {
+                && (old.isBefore(
+                        shiftStart.plusMinutes(roundInterval)))  
+                    || old.isEqual(shiftStop.minusMinutes(roundInterval))){
         
             adjusted = shiftStart.plusMinutes(dockPenalty);
             adjustmenttype = PunchAdjustmentType.SHIFT_DOCK;
