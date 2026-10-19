@@ -7,6 +7,11 @@ import java.util.*;
 import java.time.temporal.ChronoUnit;
 import java.time.format.DateTimeFormatter;
 import com.github.cliftonlabs.json_simple.*;
+import static edu.jsu.mcis.cs310.tas_fa26.EventType.CLOCK_IN;
+import static edu.jsu.mcis.cs310.tas_fa26.EventType.CLOCK_OUT;
+import static edu.jsu.mcis.cs310.tas_fa26.EventType.TIME_OUT;
+import edu.jsu.mcis.cs310.tas_fa26.PunchAdjustmentType;
+import edu.jsu.mcis.cs310.tas_fa26.Shift;
 
 
 /**
@@ -70,6 +75,98 @@ public final class DAOUtility {
 
         return Jsoner.serialize(jsonArray);
     }
+  
+public static String getPunchListPlusTotalsAsJSON(ArrayList<Punch> punchlist, Shift shift) {
+
+    ArrayList<HashMap<String, String>> jsonData = new ArrayList<>();
+
+    
+    for (Punch p : punchlist) {
+
+        HashMap<String, String> punchData = new HashMap<>();
+
+        punchData.put("id", String.valueOf(p.getId()));
+        punchData.put("badgeid", String.valueOf(p.getBadge().getId()));
+        punchData.put("terminalid", String.valueOf(p.getTerminalid()));
+        punchData.put("punchtype", String.valueOf(p.getPunchtype()));
+        punchData.put("adjustmenttype", String.valueOf(p.getAdjustmenttype()));
+        punchData.put("originaltimestamp", String.valueOf(p.printOriginal()));
+        punchData.put("adjustedtimestamp", String.valueOf(p.printAdjusted()));
+
+        jsonData.add(punchData);
+    }
+
+    
+    int totalMinutes = calculateTotalMinutes(punchlist, shift);
+    double absenteeism = calculateAbsenteeism(punchlist, shift);
+
+    
+    HashMap<String, Object> json = new HashMap<>();
+
+    json.put("absenteeism", String.format("%.2f%%", absenteeism));
+    json.put("totalminutes", String.valueOf(totalMinutes));
+    json.put("punchlist", jsonData);
+
+    return Jsoner.serialize(json);
+}
+   
+public static int calculateTotalMinutes(ArrayList<Punch> dailypunchlist, Shift shift) {
+
+    int totalMinutes = 0;
+    LocalDateTime clockInTime = null;
+
+    boolean hasLunchStart = false;
+    boolean hasLunchStop = false;
+
+    for (Punch punch : dailypunchlist) {
+
+        LocalDateTime timestamp = punch.getAdjustedtimestamp();
+
+        if (timestamp == null) {
+            timestamp = punch.getOriginaltimestamp();
+        }
+
+        switch (punch.getPunchtype()) {
+
+            case CLOCK_IN:
+                clockInTime = timestamp;
+
+                if (punch.getAdjustmenttype() == PunchAdjustmentType.LUNCH_STOP) {
+                    hasLunchStop = true;
+                }
+
+                break;
+
+            case CLOCK_OUT:
+                if (clockInTime != null) {
+                    totalMinutes += (int) Duration.between(
+                            clockInTime, timestamp
+                    ).toMinutes();
+
+                    clockInTime = null;
+                }
+
+                if (punch.getAdjustmenttype() == PunchAdjustmentType.LUNCH_START) {
+                    hasLunchStart = true;
+                }
+
+                break;
+
+            case TIME_OUT:
+                // Do not count time-out intervals as worked time.
+                clockInTime = null;
+                break;
+        }
+    }
+    if (totalMinutes > shift.getLunchthreshold()
+            && !(hasLunchStart && hasLunchStop)) {
+
+        totalMinutes -= shift.getLunchduration();
+    }
+
+    return Math.max(totalMinutes, 0);
+    }
 }
 
-//code above by Brayden H.
+//code above by Brayden H. and Jeremiah Brand
+
