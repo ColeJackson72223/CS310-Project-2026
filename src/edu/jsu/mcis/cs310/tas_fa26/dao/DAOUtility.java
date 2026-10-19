@@ -7,6 +7,8 @@ import java.util.*;
 import java.time.temporal.ChronoUnit;
 import java.time.format.DateTimeFormatter;
 import com.github.cliftonlabs.json_simple.*;
+import edu.jsu.mcis.cs310.tas_fa26.PunchAdjustmentType;
+import edu.jsu.mcis.cs310.tas_fa26.Shift;
 
 
 /**
@@ -70,6 +72,7 @@ public final class DAOUtility {
 
         return Jsoner.serialize(jsonArray);
     }
+<<<<<<< HEAD
     
 public static String getPunchListPlusTotalsAsJSON(ArrayList<Punch> punchlist, Shift shift) {
 
@@ -111,3 +114,67 @@ public static String getPunchListPlusTotalsAsJSON(ArrayList<Punch> punchlist, Sh
     
         
             
+=======
+
+
+//code above by Brayden H.
+
+public static int calculateTotalMinutes(ArrayList<Punch> dailypunchlist, Shift shift) {
+
+    int totalMinutes = 0;
+    LocalDateTime clockInTime = null;
+
+    boolean hasLunchStart = false;
+    boolean hasLunchStop = false;
+
+    for (Punch punch : dailypunchlist) {
+
+        LocalDateTime timestamp = punch.getAdjustedtimestamp();
+
+        if (timestamp == null) {
+            timestamp = punch.getOriginaltimestamp();
+        }
+
+        switch (punch.getPunchtype()) {
+
+            case CLOCK_IN:
+                clockInTime = timestamp;
+
+                if (punch.getAdjustmenttype() == PunchAdjustmentType.LUNCH_STOP) {
+                    hasLunchStop = true;
+                }
+
+                break;
+
+            case CLOCK_OUT:
+                if (clockInTime != null) {
+                    totalMinutes += (int) Duration.between(
+                            clockInTime, timestamp
+                    ).toMinutes();
+
+                    clockInTime = null;
+                }
+
+                if (punch.getAdjustmenttype() == PunchAdjustmentType.LUNCH_START) {
+                    hasLunchStart = true;
+                }
+
+                break;
+
+            case TIME_OUT:
+                // Do not count time-out intervals as worked time.
+                clockInTime = null;
+                break;
+        }
+    }
+    if (totalMinutes > shift.getLunchthreshold()
+            && !(hasLunchStart && hasLunchStop)) {
+
+        totalMinutes -= shift.getLunchduration();
+    }
+
+    return Math.max(totalMinutes, 0);
+}
+
+}
+>>>>>>> 79b23ea0573be73d1d86e7d0a677bade2e0572e2

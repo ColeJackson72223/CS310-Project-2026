@@ -223,8 +223,7 @@ public class Punch {
     
         public String printAdjusted() {
 
-        DateTimeFormatter formatter =
-                DateTimeFormatter.ofPattern("EEE MM/dd/yyyy HH:mm:ss");
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("EEE MM/dd/yyyy HH:mm:ss");
 
         StringBuilder s = new StringBuilder();
 
