@@ -75,62 +75,45 @@ public final class DAOUtility {
 
 
 //code above by Brayden H.
+// down here is Mike
+    public static int calculateTotalMinutes(ArrayList<Punch> dailypunchlist, Shift shift) {
+        int totalMinutes = 0;
+        LocalDateTime clockInTime = null;
+        boolean hasLunchStart = false;
+        boolean hasLunchStop = false;
 
-public static int calculateTotalMinutes(ArrayList<Punch> dailypunchlist, Shift shift) {
+        for (Punch punch : dailypunchlist) {
+            LocalDateTime timestamp = punch.getAdjustedtimestamp();
+            if (timestamp == null) {
+                timestamp = punch.getOriginaltimestamp();
+            }
+            switch (punch.getPunchtype()) {
 
-    int totalMinutes = 0;
-    LocalDateTime clockInTime = null;
+                case CLOCK_IN:
+                    clockInTime = timestamp;
 
-    boolean hasLunchStart = false;
-    boolean hasLunchStop = false;
+                    if (punch.getAdjustmenttype() == PunchAdjustmentType.LUNCH_STOP) {
+                        hasLunchStop = true;
+                    }
 
-    for (Punch punch : dailypunchlist) {
+                    break;
 
-        LocalDateTime timestamp = punch.getAdjustedtimestamp();
-
-        if (timestamp == null) {
-            timestamp = punch.getOriginaltimestamp();
-        }
-
-        switch (punch.getPunchtype()) {
-
-            case CLOCK_IN:
-                clockInTime = timestamp;
-
-                if (punch.getAdjustmenttype() == PunchAdjustmentType.LUNCH_STOP) {
-                    hasLunchStop = true;
-                }
-
-                break;
-
-            case CLOCK_OUT:
-                if (clockInTime != null) {
-                    totalMinutes += (int) Duration.between(
-                            clockInTime, timestamp
-                    ).toMinutes();
-
+                case CLOCK_OUT:
+                    if (clockInTime != null) {
+                        totalMinutes += (int) Duration.between(clockInTime, timestamp).toMinutes();
+                        clockInTime = null;
+                    }
+                    if (punch.getAdjustmenttype() == PunchAdjustmentType.LUNCH_START) {
+                        hasLunchStart = true; }
+                    break;
+                case TIME_OUT:
                     clockInTime = null;
-                }
-
-                if (punch.getAdjustmenttype() == PunchAdjustmentType.LUNCH_START) {
-                    hasLunchStart = true;
-                }
-
-                break;
-
-            case TIME_OUT:
-                // Do not count time-out intervals as worked time.
-                clockInTime = null;
-                break;
+                    break;
+            }
         }
-    }
-    if (totalMinutes > shift.getLunchthreshold()
-            && !(hasLunchStart && hasLunchStop)) {
-
-        totalMinutes -= shift.getLunchduration();
+        if (totalMinutes > shift.getLunchthreshold()&& !(hasLunchStart && hasLunchStop))
+        {totalMinutes -= shift.getLunchduration();  }
+        return Math.max(totalMinutes, 0);
     }
 
-    return Math.max(totalMinutes, 0);
-}
-
-}
+    }
