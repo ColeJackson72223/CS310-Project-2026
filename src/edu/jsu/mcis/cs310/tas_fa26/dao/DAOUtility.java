@@ -7,6 +7,9 @@ import java.util.*;
 import java.time.temporal.ChronoUnit;
 import java.time.format.DateTimeFormatter;
 import com.github.cliftonlabs.json_simple.*;
+import static edu.jsu.mcis.cs310.tas_fa26.EventType.CLOCK_IN;
+import static edu.jsu.mcis.cs310.tas_fa26.EventType.CLOCK_OUT;
+import static edu.jsu.mcis.cs310.tas_fa26.EventType.TIME_OUT;
 import edu.jsu.mcis.cs310.tas_fa26.PunchAdjustmentType;
 import edu.jsu.mcis.cs310.tas_fa26.Shift;
 
@@ -72,8 +75,7 @@ public final class DAOUtility {
 
         return Jsoner.serialize(jsonArray);
     }
-<<<<<<< HEAD
-    
+  
 public static String getPunchListPlusTotalsAsJSON(ArrayList<Punch> punchlist, Shift shift) {
 
     ArrayList<HashMap<String, String>> jsonData = new ArrayList<>();
@@ -107,18 +109,7 @@ public static String getPunchListPlusTotalsAsJSON(ArrayList<Punch> punchlist, Sh
 
     return Jsoner.serialize(json);
 }
-}
-
-//code above by Brayden H. and Jeremiah Brand
-
-    
-        
-            
-=======
-
-
-//code above by Brayden H.
-
+   
 public static int calculateTotalMinutes(ArrayList<Punch> dailypunchlist, Shift shift) {
 
     int totalMinutes = 0;
@@ -174,7 +165,8 @@ public static int calculateTotalMinutes(ArrayList<Punch> dailypunchlist, Shift s
     }
 
     return Math.max(totalMinutes, 0);
+    }
 }
 
-}
->>>>>>> 79b23ea0573be73d1d86e7d0a677bade2e0572e2
+//code above by Brayden H. and Jeremiah Brand
+
