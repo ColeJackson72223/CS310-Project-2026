@@ -138,6 +138,7 @@ public class TimeAccruedTest {
         assertEquals(540, m);
 
     }
+    @Test
     public void testMinutesAccruedShift3Weekday() {
 
         PunchDAO punchDAO = daoFactory.getPunchDAO();
@@ -145,7 +146,7 @@ public class TimeAccruedTest {
 
         // Get Punch/Badge/Shift Objects /
 
-        Punch p = punchDAO.find(4943);
+        Punch p = punchDAO.find(4129);
         Badge b = p.getBadge();
         Shift s = shiftDAO.find(b);
 
@@ -163,7 +164,7 @@ public class TimeAccruedTest {
 
         // Compare to Expected Value *
 
-        assertEquals(300, m);
+        assertEquals(540, m);
 
     }
 }
