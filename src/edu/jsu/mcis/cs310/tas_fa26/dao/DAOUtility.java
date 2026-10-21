@@ -153,7 +153,7 @@ public static int calculateTotalMinutes(ArrayList<Punch> dailypunchlist, Shift s
                 break;
 
             case TIME_OUT:
-                // Do not count time-out intervals as worked time.
+                
                 clockInTime = null;
                 break;
         }
