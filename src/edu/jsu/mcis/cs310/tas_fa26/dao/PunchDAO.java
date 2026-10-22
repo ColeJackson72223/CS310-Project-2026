@@ -310,6 +310,26 @@ public class PunchDAO {
     }
     return punchid;
 }
+    
+  
+public ArrayList<Punch> list(Badge badge, LocalDate begin,
+                             LocalDate end) {
+
+    ArrayList<Punch> punches = new ArrayList<>();
+
+    LocalDate current = begin;
+
+    while (!current.isAfter(end)) {
+
+        ArrayList<Punch> dailyPunches = list(badge, current);
+        punches.addAll(dailyPunches);
+
+        current = current.plusDays(1);
+    }
+
+    return punches;
+}  
+    
 }
 
 

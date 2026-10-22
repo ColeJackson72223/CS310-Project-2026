@@ -12,6 +12,9 @@ import static edu.jsu.mcis.cs310.tas_fa26.EventType.CLOCK_OUT;
 import static edu.jsu.mcis.cs310.tas_fa26.EventType.TIME_OUT;
 import edu.jsu.mcis.cs310.tas_fa26.PunchAdjustmentType;
 import edu.jsu.mcis.cs310.tas_fa26.Shift;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.temporal.TemporalAdjusters;
 
 
 /**
@@ -98,7 +101,7 @@ public static String getPunchListPlusTotalsAsJSON(ArrayList<Punch> punchlist, Sh
 
     
     int totalMinutes = calculateTotalMinutes(punchlist, shift);
-    double absenteeism = calculateAbsenteeism(punchlist, shift);
+    BigDecimal absenteeism = calculateAbsenteeism(punchlist, shift);
 
     
     HashMap<String, Object> json = new HashMap<>();
@@ -158,14 +161,96 @@ public static int calculateTotalMinutes(ArrayList<Punch> dailypunchlist, Shift s
                 break;
         }
     }
-    if (totalMinutes > shift.getLunchthreshold()
-            && !(hasLunchStart && hasLunchStop)) {
+    
+if (totalMinutes > shift.getLunchthreshold()
+        && !(hasLunchStart && hasLunchStop)
+        && dailypunchlist.size() >= 2) {
+
+    LocalDate date = dailypunchlist.get(0)
+            .getOriginaltimestamp().toLocalDate();
+
+    LocalDateTime lunchStart =
+            date.atTime(shift.getLunchstart());
+
+    LocalDateTime lunchStop =
+            date.atTime(shift.getLunchstop());
+
+    LocalDateTime first = dailypunchlist.get(0)
+            .getAdjustedtimestamp();
+
+    LocalDateTime last = dailypunchlist
+            .get(dailypunchlist.size() - 1)
+            .getAdjustedtimestamp();
+
+    if (first != null && last != null
+            && first.isBefore(lunchStop)
+            && last.isAfter(lunchStart)) {
 
         totalMinutes -= shift.getLunchduration();
     }
+}
 
     return Math.max(totalMinutes, 0);
     }
+
+
+public static BigDecimal calculateAbsenteeism(
+        ArrayList<Punch> punchlist, Shift shift) {
+
+    if (punchlist == null || punchlist.isEmpty()) {
+        return BigDecimal.ZERO;
+    }
+
+    // Determine the beginning of the pay period
+    LocalDate firstDate = punchlist.get(0)
+            .getOriginaltimestamp().toLocalDate();
+
+    LocalDate periodStart = firstDate.with(
+            TemporalAdjusters.previousOrSame(DayOfWeek.SUNDAY));
+
+    // Calculate scheduled minutes per workday
+    int dailyMinutes = shift.getShiftduration()
+            - shift.getLunchduration();
+
+    // Preliminary assumption: five scheduled workdays
+    int scheduledMinutes = dailyMinutes * 5;
+
+    if (scheduledMinutes <= 0) {
+        return BigDecimal.ZERO;
+    }
+
+    // Sum time worked for each distinct date
+    int workedMinutes = 0;
+
+    for (LocalDate day = periodStart;
+            day.isBefore(periodStart.plusDays(7));
+            day = day.plusDays(1)) {
+
+        ArrayList<Punch> dailyPunches = new ArrayList<>();
+
+        for (Punch punch : punchlist) {
+            if (punch.getOriginaltimestamp()
+                    .toLocalDate().equals(day)) {
+                dailyPunches.add(punch);
+            }
+        }
+
+        int dailyTotal = calculateTotalMinutes(dailyPunches, shift);
+
+        
+
+workedMinutes += dailyTotal;
+
+    }
+    
+    
+    return BigDecimal.valueOf(scheduledMinutes - workedMinutes)
+            .multiply(BigDecimal.valueOf(100))
+            .divide(BigDecimal.valueOf(scheduledMinutes),
+                    2, RoundingMode.HALF_UP);
+}
+
+
 }
 
 //code above by Brayden H. and Jeremiah Brand
