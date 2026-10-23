@@ -75,12 +75,12 @@ public final class DAOUtility {
 
         return Jsoner.serialize(jsonArray);
     }
-  
+
 public static String getPunchListPlusTotalsAsJSON(ArrayList<Punch> punchlist, Shift shift) {
 
     ArrayList<HashMap<String, String>> jsonData = new ArrayList<>();
 
-    
+
     for (Punch p : punchlist) {
 
         HashMap<String, String> punchData = new HashMap<>();
@@ -96,11 +96,11 @@ public static String getPunchListPlusTotalsAsJSON(ArrayList<Punch> punchlist, Sh
         jsonData.add(punchData);
     }
 
-    
+
     int totalMinutes = calculateTotalMinutes(punchlist, shift);
     double absenteeism = calculateAbsenteeism(punchlist, shift);
 
-    
+
     HashMap<String, Object> json = new HashMap<>();
 
     json.put("absenteeism", String.format("%.2f%%", absenteeism));
@@ -109,7 +109,7 @@ public static String getPunchListPlusTotalsAsJSON(ArrayList<Punch> punchlist, Sh
 
     return Jsoner.serialize(json);
 }
-   
+
 public static int calculateTotalMinutes(ArrayList<Punch> dailypunchlist, Shift shift) {
 
     int totalMinutes = 0;
@@ -154,6 +154,7 @@ public static int calculateTotalMinutes(ArrayList<Punch> dailypunchlist, Shift s
 
             case TIME_OUT:
                 // Do not count time-out intervals as worked time.
+                
                 clockInTime = null;
                 break;
         }
@@ -166,8 +167,6 @@ public static int calculateTotalMinutes(ArrayList<Punch> dailypunchlist, Shift s
 
     return Math.max(totalMinutes, 0);
     }
-
 }
 
 //code above by Brayden H. and Jeremiah Brand
-

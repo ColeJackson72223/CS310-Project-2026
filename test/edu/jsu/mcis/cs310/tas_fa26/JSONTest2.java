@@ -179,12 +179,10 @@ public class JSONTest2 {
         }
         
     }
-    
-    /* Paste these two methods inside the JSONTest2 class. */
-
+   
     @Test
     public void testJSONShift1WeekendEarlyAndLatePunches() {
-        
+    
         try {
         
             EmployeeDAO employeeDAO = daoFactory.getEmployeeDAO();
@@ -215,7 +213,7 @@ public class JSONTest2 {
 
             for (Punch punch : punchlist) {
                 punch.adjust(s);
-            }
+}
 
             /* JSON Conversion */
 

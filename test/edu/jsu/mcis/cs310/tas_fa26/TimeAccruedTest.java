@@ -117,6 +117,35 @@ public class TimeAccruedTest {
 
         /* Get Punch/Badge/Shift Objects */
 
+        Punch p = punchDAO.find(4369);
+        Badge b = p.getBadge();
+        Shift s = shiftDAO.find(b);
+        
+        /* Get/Adjust Punch List */
+
+        ArrayList<Punch> dailypunchlist = punchDAO.list(b, p.getOriginaltimestamp().toLocalDate());
+
+        for (Punch punch : dailypunchlist) {
+            punch.adjust(s);
+        }
+
+        /* Compute Pay Period Total */
+        
+        int m = DAOUtility.calculateTotalMinutes(dailypunchlist, s);
+
+        /* Compare to Expected Value */
+        
+        assertEquals(300, m);
+    }
+        
+    @Test
+    public void testMinutesAccruedShift3Weekday() {
+        
+        PunchDAO punchDAO = daoFactory.getPunchDAO();
+        ShiftDAO shiftDAO = daoFactory.getShiftDAO();
+
+        /* Get Punch/Badge/Shift Objects */
+
         Punch p = punchDAO.find(4943);
         Badge b = p.getBadge();
         Shift s = shiftDAO.find(b);
@@ -138,7 +167,4 @@ public class TimeAccruedTest {
         assertEquals(540, m);
 
     }
-    
-    
-
 }
