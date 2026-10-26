@@ -1,4 +1,3 @@
-
 package edu.jsu.mcis.cs310.tas_fa26.dao;
 
 import edu.jsu.mcis.cs310.tas_fa26.Punch;
@@ -119,7 +118,7 @@ public static int calculateTotalMinutes(ArrayList<Punch> dailypunchlist, Shift s
 
     boolean hasLunchStart = false;
     boolean hasLunchStop = false;
-
+    boolean spansLunch = false;
     for (Punch punch : dailypunchlist) {
 
         LocalDateTime timestamp = punch.getAdjustedtimestamp();
@@ -141,6 +140,16 @@ public static int calculateTotalMinutes(ArrayList<Punch> dailypunchlist, Shift s
 
             case CLOCK_OUT:
                 if (clockInTime != null) {
+                    LocalDateTime lunchStart = clockInTime.toLocalDate()
+                            .atTime(shift.getLunchstart());
+                    LocalDateTime lunchStop = clockInTime.toLocalDate()
+                            .atTime(shift.getLunchstop());
+                    
+                    if(clockInTime.isBefore(lunchStop)
+                            && timestamp.isAfter(lunchStart)) {
+                        spansLunch = true;
+                    }
+                    
                     totalMinutes += (int) Duration.between(
                             clockInTime, timestamp
                     ).toMinutes();
@@ -162,6 +171,7 @@ public static int calculateTotalMinutes(ArrayList<Punch> dailypunchlist, Shift s
         }
     }
     if (totalMinutes > shift.getLunchthreshold()
+            &&spansLunch
             && !(hasLunchStart && hasLunchStop)) {
 
         totalMinutes -= shift.getLunchduration();

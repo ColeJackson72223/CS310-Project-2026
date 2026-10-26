@@ -134,6 +134,12 @@ public class AbsenteeismTest {
         Shift s = e.getShift();
         Badge b = e.getBadge();
         
+        System.out.println("Shift: " + s);
+        System.out.println("Shift ID: " + s.getId());
+        System.out.println("Shift duration: " + s.getShiftduration());
+        System.out.println("Lunch duration: " + s.getLunchduration());
+        System.out.println("Lunch threshold: " + s.getLunchthreshold());
+        
         /* Get Pay Period Punch List */
         
         LocalDate ts = p.getOriginaltimestamp().toLocalDate();
@@ -146,6 +152,7 @@ public class AbsenteeismTest {
         
         for (Punch punch : punchlist) {
             punch.adjust(s);
+            System.out.println(punch.printAdjusted());
             //System.err.println(punch.printAdjusted());
         }
         
