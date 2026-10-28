@@ -75,36 +75,59 @@ public final class DAOUtility {
         return Jsoner.serialize(jsonArray);
     }
 
-public static String getPunchListPlusTotalsAsJSON(ArrayList<Punch> punchlist, Shift shift) {
+public static String getPunchListPlusTotalsAsJSON(
+        ArrayList<Punch> punchlist, Shift shift) {
 
-    ArrayList<HashMap<String, String>> jsonData = new ArrayList<>();
+    JsonObject json = new JsonObject();
 
+    // Reuse the existing, correctly formatted punch JSON
+    String punchJSON = getPunchListAsJSON(punchlist);
+    JsonArray punches;
 
-    for (Punch p : punchlist) {
+try {
+    punches = (JsonArray) Jsoner.deserialize(punchJSON);
+}
+catch (JsonException e) {
+    throw new IllegalStateException("Unable to parse punch JSON", e);
+}
 
-        HashMap<String, String> punchData = new HashMap<>();
+    // Calculate total worked minutes for each day separately
+    int totalMinutes = 0;
 
-        punchData.put("id", String.valueOf(p.getID()));
-        punchData.put("terminalid", String.valueOf(p.getTerminalid()));
-        punchData.put("badgeid", String.valueOf(p.getBadge().getId()));
-        punchData.put("punchtype", String.valueOf(p.getPunchtype()));
-        punchData.put("adjustmenttype", String.valueOf(p.getAdjustmenttype()));
-        punchData.put("originaltimestamp", String.valueOf(p.printOriginal()));
-        punchData.put("adjustedtimestamp", String.valueOf(p.printAdjusted()));
+    if (!punchlist.isEmpty()) {
 
-        jsonData.add(punchData);
+        LocalDate firstDate = punchlist.get(0)
+                .getOriginaltimestamp().toLocalDate();
+
+        LocalDate periodStart = firstDate.with(
+                TemporalAdjusters.previousOrSame(DayOfWeek.SUNDAY));
+
+        for (LocalDate day = periodStart;
+                day.isBefore(periodStart.plusDays(7));
+                day = day.plusDays(1)) {
+
+            ArrayList<Punch> dailyPunches = new ArrayList<>();
+
+            for (Punch punch : punchlist) {
+                if (punch.getOriginaltimestamp()
+                        .toLocalDate().equals(day)) {
+                    dailyPunches.add(punch);
+                }
+            }
+
+            if (!dailyPunches.isEmpty()) {
+                totalMinutes += calculateTotalMinutes(
+                        dailyPunches, shift);
+            }
+        }
     }
 
+    BigDecimal absenteeism =
+            calculateAbsenteeism(punchlist, shift);
 
-    int totalMinutes = calculateTotalMinutes(punchlist, shift);
-    BigDecimal absenteeism = calculateAbsenteeism(punchlist, shift);
-
-
-    HashMap<String, Object> json = new HashMap<>();
-
-    json.put("absenteeism", String.format("%.2f%%", absenteeism));
-    json.put("totalminutes", String.valueOf(totalMinutes));
-    json.put("punchlist", jsonData);
+    json.put("absenteeism", absenteeism.toPlainString() + "%");
+    json.put("totalminutes", totalMinutes);
+    json.put("punchlist", punches);
 
     return Jsoner.serialize(json);
 }
