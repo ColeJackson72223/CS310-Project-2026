@@ -135,21 +135,20 @@ public static int calculateTotalMinutes(ArrayList<Punch> dailypunchlist, Shift s
 
         switch (punch.getPunchtype()) {
 
-            case CLOCK_IN:
+            case CLOCK_IN -> {
                 clockInTime = timestamp;
 
                 if (punch.getAdjustmenttype() == PunchAdjustmentType.LUNCH_STOP) {
                     hasLunchStop = true;
                 }
+            }
 
-                break;
-
-            case CLOCK_OUT:
+            case CLOCK_OUT -> {
                 if (clockInTime != null) {
                     LocalDateTime lunchStart = clockInTime.toLocalDate()
-                        .atTime(schedule.getLunchstart());
+                            .atTime(schedule.getLunchstart());
                     LocalDateTime lunchStop = clockInTime.toLocalDate()
-                         .atTime(schedule.getLunchstop());
+                            .atTime(schedule.getLunchstop());
                     
                     if(clockInTime.isBefore(lunchStop)
                             && timestamp.isAfter(lunchStart)) {
@@ -166,14 +165,11 @@ public static int calculateTotalMinutes(ArrayList<Punch> dailypunchlist, Shift s
                 if (punch.getAdjustmenttype() == PunchAdjustmentType.LUNCH_START) {
                     hasLunchStart = true;
                 }
+            }
 
-                break;
-
-            case TIME_OUT:
-                // Do not count time-out intervals as worked time.
+            case TIME_OUT -> // Do not count time-out intervals as worked time.
                 
                 clockInTime = null;
-                break;
         }
     }
     if (totalMinutes > schedule.getLunchthreshold()
@@ -201,11 +197,16 @@ public static int calculateTotalMinutes(ArrayList<Punch> dailypunchlist, Shift s
             TemporalAdjusters.previousOrSame(DayOfWeek.SUNDAY));
 
     // Calculate scheduled minutes per workday
-    int dailyMinutes = shift.getShiftduration()
-            - shift.getLunchduration();
+    int scheduledMinutes = 0;
 
-    // Preliminary assumption: five scheduled workdays
-    int scheduledMinutes = dailyMinutes * 5;
+    for (int i = 1; i <= 5; i++) {   // Monday through Friday
+        DailySchedule ds = shift.getDailySchedule(
+                periodStart.plusDays(i).getDayOfWeek());
+
+        if (!ds.getShiftstart().equals(ds.getShiftstop())) {
+            scheduledMinutes += ds.getShiftduration() - ds.getLunchduration();
+        }
+    }
 
     if (scheduledMinutes <= 0) {
         return BigDecimal.ZERO.setScale(2);
