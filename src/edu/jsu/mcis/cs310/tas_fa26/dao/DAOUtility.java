@@ -5,14 +5,12 @@ import java.time.*;
 import java.util.*;
 import java.time.format.DateTimeFormatter;
 import com.github.cliftonlabs.json_simple.*;
-import static edu.jsu.mcis.cs310.tas_fa26.EventType.CLOCK_IN;
-import static edu.jsu.mcis.cs310.tas_fa26.EventType.CLOCK_OUT;
-import static edu.jsu.mcis.cs310.tas_fa26.EventType.TIME_OUT;
 import edu.jsu.mcis.cs310.tas_fa26.PunchAdjustmentType;
 import edu.jsu.mcis.cs310.tas_fa26.Shift;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.temporal.TemporalAdjusters;
+import edu.jsu.mcis.cs310.tas_fa26.DailySchedule;
 
 
 /**
@@ -87,8 +85,8 @@ public static String getPunchListPlusTotalsAsJSON(ArrayList<Punch> punchlist, Sh
         HashMap<String, String> punchData = new HashMap<>();
 
         punchData.put("id", String.valueOf(p.getID()));
-        punchData.put("badgeid", String.valueOf(p.getBadge().getId()));
         punchData.put("terminalid", String.valueOf(p.getTerminalid()));
+        punchData.put("badgeid", String.valueOf(p.getBadge().getId()));
         punchData.put("punchtype", String.valueOf(p.getPunchtype()));
         punchData.put("adjustmenttype", String.valueOf(p.getAdjustmenttype()));
         punchData.put("originaltimestamp", String.valueOf(p.printOriginal()));
@@ -119,6 +117,14 @@ public static int calculateTotalMinutes(ArrayList<Punch> dailypunchlist, Shift s
     boolean hasLunchStart = false;
     boolean hasLunchStop = false;
     boolean spansLunch = false;
+    
+    if (dailypunchlist == null || dailypunchlist.isEmpty()) {
+        return 0;
+    }
+
+    DailySchedule schedule = shift.getDailySchedule(
+            dailypunchlist.get(0).getOriginaltimestamp().getDayOfWeek());
+    
     for (Punch punch : dailypunchlist) {
 
         LocalDateTime timestamp = punch.getAdjustedtimestamp();
@@ -141,9 +147,9 @@ public static int calculateTotalMinutes(ArrayList<Punch> dailypunchlist, Shift s
             case CLOCK_OUT:
                 if (clockInTime != null) {
                     LocalDateTime lunchStart = clockInTime.toLocalDate()
-                            .atTime(shift.getLunchstart());
+                        .atTime(schedule.getLunchstart());
                     LocalDateTime lunchStop = clockInTime.toLocalDate()
-                            .atTime(shift.getLunchstop());
+                         .atTime(schedule.getLunchstop());
                     
                     if(clockInTime.isBefore(lunchStop)
                             && timestamp.isAfter(lunchStart)) {
@@ -170,12 +176,12 @@ public static int calculateTotalMinutes(ArrayList<Punch> dailypunchlist, Shift s
                 break;
         }
     }
-    if (totalMinutes > shift.getLunchthreshold()
-            &&spansLunch
-            && !(hasLunchStart && hasLunchStop)) {
+    if (totalMinutes > schedule.getLunchthreshold()
+         && spansLunch
+         && !(hasLunchStart && hasLunchStop)) {
 
-        totalMinutes -= shift.getLunchduration();
-    }
+     totalMinutes -= schedule.getLunchduration();
+ }
 
     return Math.max(totalMinutes, 0);
     }

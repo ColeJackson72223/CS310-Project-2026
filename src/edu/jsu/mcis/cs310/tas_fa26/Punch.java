@@ -84,17 +84,20 @@ public class Punch {
     public void adjust(Shift s){
         LocalDateTime old = originaltimestamp;
         LocalDateTime adjusted = old;
-        
-        LocalDateTime shiftStart = old.with(s.getShiftstart().withSecond(0).withNano(0));
-        LocalDateTime shiftStop = old.with(s.getShiftstop().withSecond(0).withNano(0));
-        LocalDateTime lunchStart = old.with(s.getLunchstart().withSecond(0).withNano(0));
-        LocalDateTime lunchStop = old.with(s.getLunchstop().withSecond(0).withNano(0));
-        
-        int roundInterval = s.getRoundinterval();
-        int gracePeriod = s.getGraceperiod();
-        int dockPenalty = s.getDockpenalty();
-        
+
         DayOfWeek day = old.getDayOfWeek();
+
+        DailySchedule ds = s.getDailySchedule(day);
+
+        LocalDateTime shiftStart = old.with(ds.getShiftstart().withSecond(0).withNano(0));
+        LocalDateTime shiftStop = old.with(ds.getShiftstop().withSecond(0).withNano(0));
+        LocalDateTime lunchStart = old.with(ds.getLunchstart().withSecond(0).withNano(0));
+        LocalDateTime lunchStop = old.with(ds.getLunchstop().withSecond(0).withNano(0));
+
+        int roundInterval = ds.getRoundinterval();
+        int gracePeriod = ds.getGraceperiod();
+        int dockPenalty = ds.getDockpenalty();
+
         
         if (punchtype == EventType.TIME_OUT){
             
