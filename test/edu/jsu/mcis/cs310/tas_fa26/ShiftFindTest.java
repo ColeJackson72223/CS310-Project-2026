@@ -89,7 +89,7 @@ public class ShiftFindTest {
     }
     
     @Test
-    public void testFindShiftByID2() {
+    public void testFindShiftByID4() {
 
         ShiftDAO shiftDAO = daoFactory.getShiftDAO();
 
