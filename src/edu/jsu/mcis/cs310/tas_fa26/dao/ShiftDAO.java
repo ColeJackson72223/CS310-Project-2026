@@ -13,7 +13,7 @@ import java.util.Map;
 public class ShiftDAO {
 
     private static final String QUERY_FIND
-            = "SELECT * FROM shift WHERE id = ?";
+            = "SELECT description, dailyschedule.roundinterval, dailyschedule.graceperiod, dailyschedule.dockpenalty, dailyschedule.lunchthreshold, dailyschedule.shiftstart AS shiftstart, dailyschedule.shiftstop AS shiftstop, dailyschedule.lunchstart AS lunchstart, dailyschedule.lunchstop AS lunchstop FROM (shift JOIN dailyschedule ON shift.dailyscheduleid = dailyschedule.id) WHERE shift.id = ?";
 
     private static final String QUERY_FIND_BY_BADGE
             = "SELECT shiftid FROM employee WHERE badgeid = ?";
@@ -49,37 +49,42 @@ public class ShiftDAO {
 
         PreparedStatement ps = null;
         ResultSet rs = null;
-
+        
         try {
-
+            
             Connection conn = daoFactory.getConnection();
+            
+            PreparedStatement pstmt = conn.prepareStatement(QUERY_FIND);
+            pstmt.setInt(1, id);
+            
+            boolean hasresults = pstmt.execute();
+            
+            if ( hasresults ) {
+                
+                ResultSet resultset = pstmt.getResultSet();
+                
+                if (resultset.next()) {
+                    
+                    HashMap<String, Object> p = new HashMap<>();
+                    
+                    p.put("id", id);
 
-            if (conn.isValid(0)) {
+                    p.put("description", resultset.getString("description"));
+                    p.put("roundinterval", resultset.getInt("roundinterval"));
+                    p.put("graceperiod", resultset.getInt("graceperiod"));
+                    p.put("dockpenalty", resultset.getInt("dockpenalty"));
+                    p.put("lunchthreshold", resultset.getInt("lunchthreshold"));
 
-                ps = conn.prepareStatement(QUERY_FIND);
-                ps.setInt(1, id);
+                    p.put("shiftstart", resultset.getTime("shiftstart").toLocalTime());
+                    p.put("shiftstop", resultset.getTime("shiftstop").toLocalTime());
+                    p.put("lunchstart", resultset.getTime("lunchstart").toLocalTime());
+                    p.put("lunchstop", resultset.getTime("lunchstop").toLocalTime());
+                    
+                    shift = new Shift(p);
 
-                boolean hasresults = ps.execute();
-
-                if (hasresults) {
-
-                    rs = ps.getResultSet();
-
-                    if (rs.next()) {
-
-                        DailySchedule defaultschedule = findDailySchedule(rs.getInt("dailyscheduleid"));
-
-                        shift = new Shift(rs.getInt("id"), rs.getString("description"), defaultschedule);
-
-                        // Layer 1: default schedule on all five regular work days
-                        for (DayOfWeek day : new DayOfWeek[]{DayOfWeek.MONDAY, DayOfWeek.TUESDAY,
-                            DayOfWeek.WEDNESDAY, DayOfWeek.THURSDAY, DayOfWeek.FRIDAY}) {
-                            shift.setDailySchedule(day, defaultschedule);
-                        }
-                    }
                 }
-            }
 
+            }
         } catch (SQLException e) {
 
             throw new DAOException(e.getMessage());
@@ -93,7 +98,6 @@ public class ShiftDAO {
                     throw new DAOException(e.getMessage());
                 }
             }
-
             if (ps != null) {
                 try {
                     ps.close();
@@ -101,9 +105,11 @@ public class ShiftDAO {
                     throw new DAOException(e.getMessage());
                 }
             }
+
         }
 
         return shift;
+
     }
 
     /* Finds an employee's shift with overrides applied for the pay period containing the given date. */
@@ -273,7 +279,7 @@ public class ShiftDAO {
 
                     if (rs.next()) {
 
-                        Map<String, String> data = new HashMap<>();
+                        Map<String, Object> data = new HashMap<>();
 
                         data.put("shiftstart", rs.getString("shiftstart"));
                         data.put("shiftstop", rs.getString("shiftstop"));

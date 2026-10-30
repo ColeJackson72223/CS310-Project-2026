@@ -1,60 +1,52 @@
 package edu.jsu.mcis.cs310.tas_fa26;
 
-import java.time.Duration;
 import java.time.LocalTime;
+import java.time.temporal.ChronoUnit;
 import java.util.Map;
 
 /**
  *
  * @author Jeremiah Brand
  */
-public class DailySchedule {
+public class DailySchedule implements Cloneable {
 
-    private final LocalTime shiftstart;
-    private final LocalTime shiftstop;
-    private final LocalTime lunchstart;
-    private final LocalTime lunchstop;
-    private final Integer roundinterval;
-    private final Integer graceperiod;
-    private final Integer dockpenalty;
-    private final Integer lunchthreshold;
-    private final Integer lunchduration;
-    private final Integer shiftduration;
+    private LocalTime shiftstart;
+    private LocalTime shiftstop;
+    private LocalTime lunchstart;
+    private LocalTime lunchstop;
+    
+    private Integer roundinterval;
+    private Integer graceperiod;
+    private Integer dockpenalty;
+    private Integer lunchthreshold;
+    
+    private Integer lunchduration, shiftduration;
+    
+    private static final int MINUTES_PER_DAY = 1440;
 
-    public DailySchedule(LocalTime shiftstart, LocalTime shiftstop,
-                         LocalTime lunchstart, LocalTime lunchstop,
-                         Integer roundinterval, Integer graceperiod,
-                         Integer dockpenalty, Integer lunchthreshold) {
+    public DailySchedule(Map<String, Object> parameters) {
 
-        this.shiftstart = shiftstart;
-        this.shiftstop = shiftstop;
-        this.lunchstart = lunchstart;
-        this.lunchstop = lunchstop;
-        this.roundinterval = roundinterval;
-        this.graceperiod = graceperiod;
-        this.dockpenalty = dockpenalty;
-        this.lunchthreshold = lunchthreshold;
+        this.shiftstart = LocalTime.parse(parameters.get("shiftstart").toString());
+        this.shiftstop = LocalTime.parse(parameters.get("shiftstop").toString());
 
-        this.lunchduration = (int) Duration.between(lunchstart, lunchstop).toMinutes();
+        this.roundinterval = Integer.valueOf(parameters.get("roundinterval").toString());
+        this.graceperiod = Integer.valueOf(parameters.get("graceperiod").toString());
+        this.dockpenalty = Integer.valueOf(parameters.get("dockpenalty").toString());
 
-        int duration = (int) Duration.between(shiftstart, shiftstop).toMinutes();
+        this.lunchstart = LocalTime.parse(parameters.get("lunchstart").toString());
+        this.lunchstop = LocalTime.parse(parameters.get("lunchstop").toString());
 
-        if (duration < 0) {
-            duration += 24 * 60;
+        this.lunchthreshold = Integer.valueOf(parameters.get("lunchthreshold").toString());
+        
+        if (shiftstart.isBefore(shiftstop)) {
+            this.shiftduration = (int) (ChronoUnit.MINUTES.between(shiftstart, shiftstop));
         }
-
-        this.shiftduration = duration;
-    }
-
-    public DailySchedule(Map<String, String> data) {
-        this(LocalTime.parse(data.get("shiftstart")),
-             LocalTime.parse(data.get("shiftstop")),
-             LocalTime.parse(data.get("lunchstart")),
-             LocalTime.parse(data.get("lunchstop")),
-             Integer.valueOf(data.get("roundinterval")),
-             Integer.valueOf(data.get("graceperiod")),
-             Integer.valueOf(data.get("dockpenalty")),
-             Integer.valueOf(data.get("lunchthreshold")));
+        else {
+            this.shiftduration = (int) (MINUTES_PER_DAY - (ChronoUnit.MINUTES.between(shiftstop, shiftstart)));
+        }
+        
+        this.lunchduration = (int) (ChronoUnit.MINUTES.between(lunchstart, lunchstop));
+        
     }
 
     public LocalTime getShiftstart() {
@@ -96,19 +88,24 @@ public class DailySchedule {
     public Integer getShiftduration() {
         return shiftduration;
     }
-
+    
     @Override
-    public String toString() {
+    public Object clone() throws CloneNotSupportedException {
+        
+        DailySchedule d = (DailySchedule)super.clone();
+        
+        d.roundinterval = roundinterval;
+        d.graceperiod = graceperiod;
+        d.dockpenalty = dockpenalty;
+        d.lunchthreshold = lunchthreshold;
+        
+        d.lunchstart = lunchstart;
+        d.lunchstop = lunchstop;
+        d.shiftstart = shiftstart;
+        d.shiftstop = shiftstop;
 
-        StringBuilder s = new StringBuilder();
-
-        s.append(shiftstart).append(" - ").append(shiftstop);
-        s.append(" (").append(shiftduration).append(" minutes); ");
-        s.append("Lunch: ");
-        s.append(lunchstart).append(" - ").append(lunchstop);
-        s.append(" (").append(lunchduration).append(" minutes)");
-
-        return s.toString();
+        return d;
+        
     }
 
 }

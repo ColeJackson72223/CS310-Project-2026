@@ -11,6 +11,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.temporal.TemporalAdjusters;
 import edu.jsu.mcis.cs310.tas_fa26.DailySchedule;
+import edu.jsu.mcis.cs310.tas_fa26.EventType;
 
 
 /**
@@ -195,9 +196,16 @@ public static int calculateTotalMinutes(ArrayList<Punch> dailypunchlist, Shift s
                 clockInTime = null;
         }
     }
-    if (totalMinutes > schedule.getLunchthreshold()
-         && spansLunch
-         && !(hasLunchStart && hasLunchStop)) {
+   if (totalMinutes > schedule.getLunchthreshold()
+        && spansLunch
+        && !(hasLunchStart && hasLunchStop)
+        && !dailypunchlist.stream().anyMatch(p ->
+                p.getPunchtype() == EventType.CLOCK_OUT
+                && p.getAdjustedtimestamp() != null
+                && p.getAdjustedtimestamp().toLocalTime()
+                        .isAfter(schedule.getLunchstart())
+                && p.getAdjustedtimestamp().toLocalTime()
+                        .isBefore(schedule.getLunchstop()))) {
 
      totalMinutes -= schedule.getLunchduration();
  }
