@@ -31,6 +31,7 @@ public class Shift {
             dailyschedule.put(String.valueOf(DayOfWeek.WEDNESDAY), (DailySchedule)defaultschedule.clone());
             dailyschedule.put(String.valueOf(DayOfWeek.THURSDAY), (DailySchedule)defaultschedule.clone());
             dailyschedule.put(String.valueOf(DayOfWeek.FRIDAY), (DailySchedule)defaultschedule.clone());
+                       
         }
         catch (Exception e) { e.printStackTrace(); }
 
@@ -50,8 +51,14 @@ public class Shift {
 
     /* Schedule in effect for a day of the current pay period, after overrides. */
     public DailySchedule getDailySchedule(DayOfWeek day) {
-        return dailyschedule.get(String.valueOf(day));
+    DailySchedule schedule = dailyschedule.get(String.valueOf(day));
+
+    if (schedule == null) {
+        return defaultschedule;
     }
+
+    return schedule;
+}
 
     public void setDailySchedule(DayOfWeek day, DailySchedule schedule) {
         dailyschedule.put(String.valueOf(day), schedule);

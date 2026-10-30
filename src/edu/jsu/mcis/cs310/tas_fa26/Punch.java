@@ -16,17 +16,17 @@ public class Punch {
     private PunchAdjustmentType adjustmenttype;
     
     
-    public Punch(int id, int terminalid, Badge badge, LocalDateTime originaltimestamp, EventType punchtype) {
-        
-        this.id = null;
-        this.terminalid = terminalid;
-        this.badge = badge;
-        this.originaltimestamp = LocalDateTime.now();
-        this.punchtype = punchtype;
-        this.adjustedtimestamp = null;
-        this.adjustmenttype = null;
-        
-    }
+    public Punch(int id, int terminalid, Badge badge,
+             LocalDateTime originaltimestamp, EventType punchtype) {
+
+    this.id = id;
+    this.terminalid = terminalid;
+    this.badge = badge;
+    this.originaltimestamp = originaltimestamp;
+    this.punchtype = punchtype;
+    this.adjustedtimestamp = null;
+    this.adjustmenttype = null;
+}
     
     public Punch(int terminalid, Badge badge, EventType punchtype) {
         
