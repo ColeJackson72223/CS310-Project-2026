@@ -5,8 +5,10 @@
 package edu.jsu.mcis.cs310.tas_fa26;
 
 /**
- *
- * @author isaac
+ * <p>This is the Department class, a simple where its instance fields help
+ * represent a department from the database. Also features a toString() method
+ * for information visualization via text.</p>
+ * @author Isaac Schuler
  */
 public class Department {
     

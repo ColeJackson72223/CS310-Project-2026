@@ -7,8 +7,12 @@ package edu.jsu.mcis.cs310.tas_fa26.dao;
 import edu.jsu.mcis.cs310.tas_fa26.Department;
 import java.sql.*;
 /**
- *
- * @author isaac
+ * <p>This DAO (Data Access Object) class is focused on the "find()" method.
+ * This method takes in an int as a parameter and then uses that int to fill in
+ * a space for our prepared statement so that the method can find the needed
+ * department based on the input given. The method then returns the department
+ * as a department object.</p>
+ * @author Isaac Schuler
  */
 public class DepartmentDAO {
     
