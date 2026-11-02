@@ -38,15 +38,28 @@ public class Shift implements Jsonable {
         catch (Exception e) { e.printStackTrace(); }
 
     }
-
+    
+    public Integer setId() {
+        return id;
+    }
+    
     public Integer getId() {
         return id;
     }
-
+    
+    public String setDescription() {
+        return description;
+    }
+    
     public String getDescription() {
         return description;
     }
-
+    
+    
+    public DailySchedule setDefaultschedule() {
+        return defaultschedule;
+    }
+    
     public DailySchedule getDefaultschedule() {
         return defaultschedule;
     }
