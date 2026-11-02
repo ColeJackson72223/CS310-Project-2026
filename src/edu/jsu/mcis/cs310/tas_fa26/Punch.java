@@ -4,8 +4,11 @@ import java.time.DayOfWeek;
 import java.time.LocalTime;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import com.github.cliftonlabs.json_simple.*;
+import java.io.IOException;
+import java.io.Writer;
 
-public class Punch {
+public class Punch implements Jsonable {
     private final Integer id;
     private final Integer terminalid;
     private final Badge badge;
@@ -255,6 +258,35 @@ public class Punch {
         return printOriginal();
     }
       
+        @Override
+    public String toJson() {
+        final JsonObject json = toJsonObject();
+        return Jsoner.serialize(json);
+    }
+
+    @Override
+    public void toJson(final Writer writable) throws IOException {
+        final JsonObject json = toJsonObject();
+        json.toJson(writable);
+    }
+
+    private JsonObject toJsonObject() {
+        JsonObject json = new JsonObject();
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern(
+                "EEE MM/dd/yyyy HH:mm:ss", java.util.Locale.US);
+
+        json.put("id", this.id);
+        json.put("terminalid", this.terminalid);
+        json.put("eventtype", this.punchtype.toString());
+        json.put("badge", Jsoner.deserialize(this.badge.toJson(), new JsonObject()));
+        json.put("originaltimestamp", this.originaltimestamp.format(formatter));
+        json.put("adjustedtimestamp",
+                this.adjustedtimestamp == null ? null : this.adjustedtimestamp.format(formatter));
+        json.put("adjustmenttype",
+                this.adjustmenttype == null ? null : this.adjustmenttype.toString());
+
+        return json;
+    }
 
 
 }

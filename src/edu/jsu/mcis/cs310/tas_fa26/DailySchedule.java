@@ -1,5 +1,10 @@
 package edu.jsu.mcis.cs310.tas_fa26;
 
+import com.github.cliftonlabs.json_simple.JsonObject;
+import com.github.cliftonlabs.json_simple.Jsonable;
+import com.github.cliftonlabs.json_simple.Jsoner;
+import java.io.IOException;
+import java.io.Writer;
 import java.time.LocalTime;
 import java.time.temporal.ChronoUnit;
 import java.util.Map;
@@ -8,7 +13,7 @@ import java.util.Map;
  *
  * @author Jeremiah Brand
  */
-public class DailySchedule implements Cloneable {
+public class DailySchedule implements Cloneable, Jsonable {
 
     private LocalTime shiftstart;
     private LocalTime shiftstop;
@@ -106,6 +111,30 @@ public class DailySchedule implements Cloneable {
 
         return d;
         
+    }
+    @Override
+    public String toJson() {
+        final JsonObject json = toJsonObject();
+        return Jsoner.serialize(json);
+    }
+
+    @Override
+    public void toJson(final Writer writable) throws IOException {
+        final JsonObject json = toJsonObject();
+        json.toJson(writable);
+    }
+
+    private JsonObject toJsonObject() {
+        JsonObject json = new JsonObject();
+        json.put("shiftstart", shiftstart.format(java.time.format.DateTimeFormatter.ofPattern("HH:mm:ss")));
+        json.put("shiftstop", shiftstop.format(java.time.format.DateTimeFormatter.ofPattern("HH:mm:ss")));
+        json.put("lunchstart", lunchstart.format(java.time.format.DateTimeFormatter.ofPattern("HH:mm:ss")));
+        json.put("lunchstop", lunchstop.format(java.time.format.DateTimeFormatter.ofPattern("HH:mm:ss")));
+        json.put("graceperiod", graceperiod);
+        json.put("dockpenalty", dockpenalty);
+        json.put("roundinterval", roundinterval);
+        json.put("lunchthreshold", lunchthreshold);
+        return json;
     }
 
 }

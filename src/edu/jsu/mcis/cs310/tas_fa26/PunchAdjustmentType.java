@@ -1,6 +1,8 @@
 package edu.jsu.mcis.cs310.tas_fa26;
 
-public enum PunchAdjustmentType {
+import com.github.cliftonlabs.json_simple.JsonKey;
+
+public enum PunchAdjustmentType implements JsonKey {
 
     NONE("None"),
     SHIFT_START("Shift Start"),
@@ -19,6 +21,15 @@ public enum PunchAdjustmentType {
     @Override
     public String toString() {
         return description;
+    }
+    @Override
+    public String getKey() {
+        return this.name().toLowerCase();
+    }
+
+    @Override
+    public Object getValue() {
+        return this.description;
     }
 
 }
