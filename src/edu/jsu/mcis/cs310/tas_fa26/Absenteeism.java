@@ -4,6 +4,11 @@
  */
 package edu.jsu.mcis.cs310.tas_fa26;
 
+import com.github.cliftonlabs.json_simple.JsonObject;
+import com.github.cliftonlabs.json_simple.Jsonable;
+import com.github.cliftonlabs.json_simple.Jsoner;
+import java.io.IOException;
+import java.io.Writer;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.DayOfWeek;
@@ -11,7 +16,8 @@ import java.time.temporal.TemporalAdjusters;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
-public class Absenteeism {
+
+public class Absenteeism implements Jsonable {
 
     private final Employee employee;
     private final LocalDate payperiod;
@@ -55,6 +61,27 @@ public class Absenteeism {
                 employee.getBadge().getId(),
                 payperiod.format(formatter),
                 percentage);
+    }
+    
+    @Override
+    public String toJson() {
+        final JsonObject json = toJsonObject();
+        return Jsoner.serialize(json);
+    }
+
+    
+    @Override
+    public void toJson(final Writer writable) throws IOException {
+        final JsonObject json = toJsonObject();
+        json.toJson(writable);
+    }
+
+    private JsonObject toJsonObject() {
+        JsonObject json = new JsonObject();
+        json.put("payperiod", payperiod.format(DateTimeFormatter.ofPattern("MM/dd/yyyy")));
+        json.put("percentage", percentage);
+        json.put("employee", Jsoner.deserialize(employee.toJson(), new JsonObject()));
+        return json;
     }
 }
 

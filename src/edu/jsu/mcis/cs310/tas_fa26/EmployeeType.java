@@ -1,6 +1,8 @@
 package edu.jsu.mcis.cs310.tas_fa26;
 
-public enum EmployeeType {
+import com.github.cliftonlabs.json_simple.JsonKey;
+
+public enum EmployeeType implements JsonKey {
 
     PART_TIME("Temporary / Part-Time"),
     FULL_TIME("Full-Time");
@@ -13,6 +15,15 @@ public enum EmployeeType {
     @Override
     public String toString() {
         return description;
+    }
+        @Override
+    public String getKey() {
+        return this.name().toLowerCase();
+    }
+
+    @Override
+    public Object getValue() {
+        return this.description;
     }
     
 }

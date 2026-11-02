@@ -3,11 +3,13 @@ package edu.jsu.mcis.cs310.tas_fa26;
 import java.time.DayOfWeek;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
-import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.Map;
+import com.github.cliftonlabs.json_simple.*;
+import java.io.IOException;
+import java.io.Writer;
 
-public class Shift {
+public class Shift implements Jsonable {
 
     private final Integer id;
     private final String description;
@@ -86,5 +88,35 @@ public class Shift {
         return s.toString();
 
     }
+    @Override
+    public String toJson() {
+        final JsonObject json = toJsonObject();
+        return Jsoner.serialize(json);
+    }
 
+    @Override
+    public void toJson(final Writer writable) throws IOException {
+        final JsonObject json = toJsonObject();
+        json.toJson(writable);
+    }
+
+    private JsonObject toJsonObject() {
+        JsonObject json = new JsonObject();
+        json.put("id", this.id);
+        json.put("description", this.description);
+        json.put("defaultschedule", Jsoner.deserialize(this.defaultschedule.toJson(), new JsonObject()));
+
+        JsonObject schedule = new JsonObject();
+
+        for (DayOfWeek day : DayOfWeek.values()) {
+            if (day.getValue() <= 5) {
+                schedule.put(String.valueOf(day.getValue()),
+                        Jsoner.deserialize(getDailySchedule(day).toJson(), new JsonObject()));
+            }
+        }
+
+        json.put("schedule", schedule);
+
+        return json;
+    }
 }
