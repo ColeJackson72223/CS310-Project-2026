@@ -5,6 +5,7 @@ import com.github.cliftonlabs.json_simple.Jsonable;
 import com.github.cliftonlabs.json_simple.Jsoner;
 import java.io.IOException;
 import java.io.Writer;
+import java.util.zip.CRC32;
 
 public class Badge implements Jsonable {
 
@@ -13,6 +14,15 @@ public class Badge implements Jsonable {
     public Badge(String id, String description) {
         this.id = id;
         this.description = description;
+    }
+    
+    public Badge(String description) {
+        this.description = description;
+        
+        CRC32 crc = new CRC32();
+        crc.update(description.getBytes());
+        
+        this.id = String.format("%08X", crc.getValue());
     }
 
     public String getId() {
@@ -34,7 +44,7 @@ public class Badge implements Jsonable {
         return s.toString();
 
     }
-        @Override
+    @Override
     public String toJson() {
         final JsonObject json = toJsonObject();
         return Jsoner.serialize(json);

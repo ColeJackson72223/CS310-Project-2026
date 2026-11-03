@@ -6,6 +6,9 @@ import java.sql.*;
 public class BadgeDAO {
 
     private static final String QUERY_FIND = "SELECT * FROM badge WHERE id = ?";
+    private static final String CREATE = "INSERT INTO badge (id, description) VALUES (?, ?)";
+    private static final String UPDATE = "UPDATE badge SET description = ? WHERE id = ?";
+    private static final String DELETE = "DELETE FROM badge WHERE id = ?";
 
     private final DAOFactory daoFactory;
 
@@ -73,6 +76,122 @@ public class BadgeDAO {
 
         return badge;
 
+    }
+    
+    public boolean create(Badge badge) {
+        
+        boolean result = false;
+        PreparedStatement ps = null;
+        
+        try {
+            
+            Connection conn = daoFactory.getConnection();
+            
+            if (conn.isValid(0)) {
+                
+                String description = badge.getDescription();
+                String id = badge.getId();
+                
+                ps = conn.prepareStatement(CREATE);
+                ps.setString(1, id);
+                ps.setString(2, description);
+                
+                int updateCount = ps.executeUpdate();
+                
+                if (updateCount > 0) {
+                    
+                    result = true;
+   
+                }
+            }
+            
+        }
+        
+        catch (Exception e) { e.printStackTrace(); }
+        
+        finally {
+            
+            if (ps != null) { try { ps.close(); } catch (Exception e) { e.printStackTrace(); } }
+            
+        }
+        
+        return result;
+    }
+    
+    public boolean update(Badge badge) {
+        
+        boolean result = false;
+        PreparedStatement ps = null;
+        
+        try {
+            
+            Connection conn = daoFactory.getConnection();
+            
+            if (conn.isValid(0)) {
+                
+                String description = badge.getDescription();
+                String id = badge.getId();
+                
+                ps = conn.prepareStatement(UPDATE);
+                ps.setString(1, description);
+                ps.setString(2, id);
+                
+                int updateCount = ps.executeUpdate();
+                
+                if (updateCount > 0) {
+                    
+                    result = true;
+   
+                }
+            }
+            
+        }
+        
+        catch (Exception e) { e.printStackTrace(); }
+        
+        finally {
+            
+            if (ps != null) { try { ps.close(); } catch (Exception e) { e.printStackTrace(); } }
+            
+        }
+        
+        return result;
+    }
+    
+    public boolean delete(String id) {
+        
+        boolean result = false;
+        PreparedStatement ps = null;
+        
+        try {
+            
+            Connection conn = daoFactory.getConnection();
+            
+            if (conn.isValid(0)) {
+                
+                ps = conn.prepareStatement(DELETE);
+                ps.setString(1, id);
+                
+                int updateCount = ps.executeUpdate();
+                
+                if (updateCount > 0) {
+                    
+                    result = true;
+   
+                }
+            }
+            
+        }
+        
+        catch (Exception e) { e.printStackTrace(); }
+        
+        finally {
+            
+            if (ps != null) { try { ps.close(); } catch (Exception e) { e.printStackTrace(); } }
+            
+        }
+        
+        return result;
     }
 
 }
