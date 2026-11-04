@@ -79,7 +79,7 @@ public class Absenteeism implements Jsonable {
     private JsonObject toJsonObject() {
         JsonObject json = new JsonObject();
         json.put("payperiod", payperiod.format(DateTimeFormatter.ofPattern("MM/dd/yyyy")));
-        json.put("percentage", percentage);
+        json.put("percentage", percentage.setScale(4, java.math.RoundingMode.HALF_UP));
         json.put("employee", Jsoner.deserialize(employee.toJson(), new JsonObject()));
         return json;
     }
