@@ -80,4 +80,47 @@ public class Version2_BadgeCreateDeleteTest {
 
     }
     
+    @Test
+    public void testUpdateBadge1() {
+        
+        BadgeDAO badgeDAO = daoFactory.getBadgeDAO();
+        
+        Badge b = new Badge("8709982E", "Yankovic, Weird Al");
+        
+        boolean result = badgeDAO.update(b);
+        
+        assertEquals("#8709982E (Yankovic, Weird Al)", b.toString());
+        
+        assertEquals(true, result);
+        
+    }
+    
+    @Test
+    public void testDeleteBadge2() {
+        
+        BadgeDAO badgeDAO = daoFactory.getBadgeDAO();
+
+        /* Create New Badge Object */
+
+        Badge b = new Badge("Howard, Wm N");
+        
+        /* Insert New Badge (delete first in case badge already exists) */
+        
+        badgeDAO.delete(b.getId());
+        badgeDAO.create(b);
+        
+        /* Delete New Badge */
+        
+        boolean result = badgeDAO.delete(b.getId());
+
+        /* Compare Badge to Expected Value */
+        
+        assertEquals("#E30D5D96 (Howard, Wm N)", b.toString());
+        
+        /* Check Deletion Result */
+        
+        assertEquals(true, result);
+
+    }
+    
 }
