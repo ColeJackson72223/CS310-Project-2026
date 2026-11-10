@@ -19,6 +19,29 @@ public class ReportDAO {
             "WHERE e.active IS NOT NULL " +
             "AND (? IS NULL OR e.departmentid = ?) " +
             "ORDER BY b.description ASC";
+    
+    
+    private static final String QUERY_EMPLOYEE_SUMMARY =
+            "SELECT " +
+            "e.firstname AS firstname, " +
+            "e.middlename AS middlename, " +
+            "e.lastname AS lastname, " +
+            "b.id AS badgeid, " +
+            "DATE_FORMAT(e.active, '%m/%d/%Y') AS active, " +
+            "d.description AS department, " +
+            "et.description AS employeetype, " +
+            "s.description AS shift " +
+            "FROM employee e " +
+            "INNER JOIN badge b ON e.badgeid = b.id " +
+            "INNER JOIN department d ON e.departmentid = d.id " +
+            "INNER JOIN employeetype et ON e.employeetypeid = et.id " +
+            "INNER JOIN shift s ON e.shiftid = s.id " +
+            "WHERE e.active IS NOT NULL " +
+            "AND (? IS NULL OR e.departmentid = ?) " +
+            "ORDER BY d.description ASC, " +
+            "e.firstname ASC, " +
+            "e.lastname ASC, " +
+            "e.middlename ASC";
 
     private final DAOFactory daoFactory;
 
@@ -65,5 +88,62 @@ public class ReportDAO {
 
         return Jsoner.serialize(results);
     }
+    
+    
+public String getEmployeeSummary(Integer departmentid) {
+
+    JsonArray results = new JsonArray();
+
+    try {
+
+        Connection conn = daoFactory.getConnection();
+
+        if (conn.isValid(0)) {
+
+            try (PreparedStatement ps =
+                    conn.prepareStatement(QUERY_EMPLOYEE_SUMMARY)) {
+
+                ps.setObject(1, departmentid, Types.INTEGER);
+                ps.setObject(2, departmentid, Types.INTEGER);
+
+                try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+
+                    JsonObject employee = new JsonObject();
+                        
+                        employee.put("firstname",
+                        rs.getString("firstname"));
+
+                        employee.put("middlename",
+                        rs.getString("middlename"));
+
+                        employee.put("lastname",
+                        rs.getString("lastname"));
+
+                        employee.put("badgeid",
+                        rs.getString("badgeid"));
+
+                        employee.put("active",
+                        rs.getString("active"));
+
+                        employee.put("department",
+                        rs.getString("department"));
+
+                        employee.put("employeetype",
+                        rs.getString("employeetype"));
+
+                        employee.put("shift",
+                        rs.getString("shift"));
+
+                        results.add(employee);
+                    } } } }
+
+    } catch (SQLException e) {
+        throw new DAOException(e.getMessage());
+    }
+
+    return Jsoner.serialize(results);
+}
+
 }
 
