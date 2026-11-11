@@ -59,6 +59,9 @@ public class EmployeeDAO {
 
                         Timestamp ts = rs.getTimestamp("active");
                         LocalDateTime active = (ts != null) ? ts.toLocalDateTime() : null;
+                        
+                        //Timestamp its = rs.getTimestamp("inactive");
+                        //LocalDateTime inactive = (its != null) ? its.toLocalDateTime() : null;
 
                         Badge badge = daoFactory.getBadgeDAO().find(rs.getString("badgeid"));
                         Department department = daoFactory.getDepartmentDAO().find(rs.getInt("departmentid"));
@@ -248,25 +251,27 @@ public class EmployeeDAO {
                 LocalDateTime active = employee.getActive();
                 String activeString = active.format(formatter);
                 
-                //LocalDateTime inactive = employee.getInactive();
-                //String inactiveString = inactive.format(formatter);
+                LocalDateTime inactive = employee.getInactive();
+                String inactiveString = inactive.format(formatter);
                 
-                String badge = String.valueOf(employee.getBadge());
-                String department = String.valueOf(employee.getDepartment());
-                String shift = String.valueOf(employee.getShift());
-                String employeetype = String.valueOf(employee.getEmployeeType());
+                Badge badge = employee.getBadge();
+                Department department = employee.getDepartment();
+                Shift shift = employee.getShift();
+                EmployeeType employeetype = employee.getEmployeeType();
+                
+                int id = employee.getId();
                 
                 ps = conn.prepareStatement(UPDATE);
                 ps.setString(1, first);
                 ps.setString(2, middle);
                 ps.setString(3, last);
                 ps.setString(4, activeString);
-                //ps.setString(5, inactiveString);
-                ps.setString(6, badge);
-                ps.setString(7, department);
-                ps.setString(8, shift);
-                ps.setString(9, employeetype);
-                // NOT DONE YOU NEED TO PUT EMPLOYEEID IN THE LAST SLOT OF THE PS
+                ps.setString(5, inactiveString);
+                ps.setString(6, badge.getId());
+                ps.setInt(7, department.getId());
+                ps.setInt(8, shift.getId());
+                ps.setInt(9, employeetype.ordinal());
+                ps.setInt(10, id);
                 
                 int updateCount = ps.executeUpdate();
                 

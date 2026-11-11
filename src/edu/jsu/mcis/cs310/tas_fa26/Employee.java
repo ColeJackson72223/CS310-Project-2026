@@ -23,6 +23,7 @@ public class Employee implements Jsonable {
     private Integer id;
     private String firstname, middlename, lastname;
     private LocalDateTime active;
+    private LocalDateTime inactive;
     private Badge badge;
     private Department department;
     private Shift shift;
@@ -50,10 +51,18 @@ public class Employee implements Jsonable {
         else {
             this.id = Integer.valueOf(parameters.get("id").toString());
         }
+        
         this.firstname = parameters.get("firstname").toString();
         this.middlename = parameters.get("middlename").toString();
         this.lastname = parameters.get("lastname").toString();
         this.active = (LocalDateTime) parameters.get("active");
+        
+        if (parameters.get("inactive") == null) {
+            this.inactive = null;
+        }
+        else {
+            this.inactive = (LocalDateTime) parameters.get("inactive");
+        }
         
         this.badge = (Badge) parameters.get("badge");
         this.department = (Department) parameters.get("department");
@@ -66,6 +75,7 @@ public class Employee implements Jsonable {
     public String getMiddlename() { return middlename; }
     public String getLastname() { return lastname; }
     public LocalDateTime getActive() { return active; }
+    public LocalDateTime getInactive() { return inactive; }
     public Badge getBadge() { return badge; }
     public Department getDepartment() { return department; }
     public Shift getShift() { return shift; }
@@ -93,6 +103,10 @@ public class Employee implements Jsonable {
     
     public void setActive(LocalDateTime active){
         this.active = active;
+    }
+    
+    public void setInactive(LocalDateTime inactive){
+        this.inactive = inactive;
     }
     
     public void setFirstname(String firstName){
