@@ -67,9 +67,13 @@ public class PunchDAO {
                         
                         if (eventtypeid == 0) {
                             punchtype = EventType.CLOCK_OUT;
-                        } else if (eventtypeid == 1) {
+                        } 
+                        
+                        else if (eventtypeid == 1) {
                             punchtype = EventType.CLOCK_IN;
-                        } else {
+                        } 
+                        
+                        else {
                             punchtype = EventType.TIME_OUT;
                         }
                         
@@ -88,23 +92,33 @@ public class PunchDAO {
                     }
                 }
             }
-        } catch (SQLException e) {
+        } 
+        
+        catch (SQLException e) {
             throw new DAOException(e.getMessage());
             
-        } finally {
+        } 
+        
+        finally {
             
             if(rs!= null) {
+                
                 try {
                     rs.close();
-                } catch (SQLException e) {
+                } 
+                
+                catch (SQLException e) {
                     throw new DAOException(e.getMessage());
                 }
             }
             
             if (ps != null) {
+                
                 try {
                     ps.close();
-                } catch (SQLException e) {
+                } 
+                
+                catch (SQLException e) {
                     throw new DAOException(e.getMessage());
                 }
             }
@@ -162,9 +176,13 @@ public class PunchDAO {
                         
                         if(eventtypeid == 0) {
                             punchtype = EventType.CLOCK_OUT;
-                        } else if (eventtypeid == 1) {
+                        } 
+                        
+                        else if (eventtypeid == 1) {
                             punchtype = EventType.CLOCK_IN;
-                        } else {
+                        } 
+                        
+                        else {
                             punchtype = EventType.TIME_OUT;
                         }
                         
@@ -184,24 +202,34 @@ public class PunchDAO {
                 
             }
             
-        } catch (SQLException e) {
+        } 
+        
+        catch (SQLException e) {
             
             throw new DAOException(e.getMessage());
             
-        } finally {
+        } 
+        
+        finally {
             
             if (rs != null) {
+                
                 try {
                     rs.close();
-                } catch (SQLException e) {
+                } 
+                
+                catch (SQLException e) {
                     throw new DAOException(e.getMessage());
                 }
             }
             
             if (ps != null) {
+                
                 try {
                     ps.close();
-                } catch (SQLException e) {
+                } 
+                
+                catch (SQLException e) {
                     throw new DAOException(e.getMessage());
                 }
             }
@@ -226,7 +254,9 @@ public class PunchDAO {
             if (punch.getTerminalid() == 0) {
 
                 authorized = true;
-            } else {
+            } 
+            
+            else {
                 Employee employee =
                         daoFactory.getEmployeeDAO().find(punch.getBadge());
 
@@ -288,14 +318,20 @@ public class PunchDAO {
                 }
             }
         }
-    } catch (SQLException e) {
+    } 
+    
+    catch (SQLException e) {
         return 0;
-    } finally {
+    } 
+    
+    finally {
 
         if (rs != null) {
             try {
                 rs.close();
-            } catch (SQLException e) {
+            } 
+            
+            catch (SQLException e) {
                 throw new DAOException(e.getMessage());
             }
         }
@@ -303,7 +339,9 @@ public class PunchDAO {
         if (ps != null) {
             try {
                 ps.close();
-            } catch (SQLException e) {
+            } 
+            
+            catch (SQLException e) {
                 throw new DAOException(e.getMessage());
             }
         }

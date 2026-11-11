@@ -7,6 +7,7 @@ import edu.jsu.mcis.cs310.tas_fa26.EmployeeType;
 import edu.jsu.mcis.cs310.tas_fa26.Shift;
 import java.sql.*;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
 /**
  *
@@ -16,6 +17,13 @@ public class EmployeeDAO {
 
     private static final String QUERY_FIND_ID = "SELECT * FROM employee WHERE id = ?";
     private static final String QUERY_FIND_BADGE = "SELECT id FROM employee WHERE badgeid = ?";
+    private static final String CREATE = "INSERT INTO employee (firstname, "
+            + "middlename, lastname, active, badgeid, departmentid, shiftid, "
+            + "employeetypeid) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+    private static final String DELETE = "DELETE FROM employee WHERE id = ?";
+    private static final String UPDATE = "UPDATE employee SET firstname = ?,"
+            + "middlename = ?, lastname = ?, active = ?, inactive = ?, badgeid = ?, "
+            + "department = ?, shift = ?, employeetypeid = ? WHERE id = ?";
 
     private final DAOFactory daoFactory;
 
@@ -120,5 +128,165 @@ public class EmployeeDAO {
         }
 
         return employee;
+    }
+    
+    public Integer create(Employee employee) {
+        
+        Integer id = null;
+        PreparedStatement ps = null;
+        ResultSet newKey = null;
+        
+        try {
+            
+            Connection conn = daoFactory.getConnection();
+            
+            if (conn.isValid(0)) {
+                
+                String first = employee.getFirstname();
+                String middle = employee.getMiddlename();
+                String last = employee.getLastname();
+                
+                DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+                LocalDateTime active = employee.getActive();
+                String activeString = active.format(formatter);
+                
+                Badge badge = employee.getBadge();
+                Department department = employee.getDepartment();
+                Shift shift = employee.getShift();
+                EmployeeType employeetype = employee.getEmployeeType();
+                
+                
+                ps = conn.prepareStatement(CREATE, Statement.RETURN_GENERATED_KEYS);
+                ps.setString(1, first);
+                ps.setString(2, middle);
+                ps.setString(3, last);
+                ps.setString(4, activeString);
+                ps.setString(5, badge.getId());
+                ps.setInt(6, department.getId());
+                ps.setInt(7, shift.getId());
+                ps.setInt(8, employeetype.ordinal());
+                
+                
+                int updateCount = ps.executeUpdate();
+                
+                if (updateCount > 0) {
+                    
+                    newKey = ps.getGeneratedKeys();
+                    if (newKey.next()) {
+
+                    id = newKey.getInt(1);
+                    
+                    }
+                }
+            }
+            
+        }
+        
+        catch (Exception e) { e.printStackTrace(); }
+        
+        finally {
+            
+            if (ps != null) { try { ps.close(); } catch (Exception e) { e.printStackTrace(); } }
+            
+        }
+        
+        return id;
+    }
+    
+    public boolean delete(int id) {
+        
+        boolean result = false;
+        PreparedStatement ps = null;
+        
+        try {
+            
+            Connection conn = daoFactory.getConnection();
+            
+            if (conn.isValid(0)) {
+                
+                ps = conn.prepareStatement(DELETE);
+                ps.setInt(1, id);
+                
+                int updateCount = ps.executeUpdate();
+                
+                if (updateCount > 0) {
+                    
+                    result = true;
+   
+                }
+            }
+            
+        }
+        
+        catch (Exception e) { e.printStackTrace(); }
+        
+        finally {
+            
+            if (ps != null) { try { ps.close(); } catch (Exception e) { e.printStackTrace(); } }
+            
+        }
+        
+        return result;
+    }
+    
+    public boolean update(Employee employee) {
+        
+        boolean result = false;
+        PreparedStatement ps = null;
+        
+        try {
+            
+            Connection conn = daoFactory.getConnection();
+            
+            if (conn.isValid(0)) {
+                
+                String first = employee.getFirstname();
+                String middle = employee.getMiddlename();
+                String last = employee.getLastname();
+                
+                DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm:ss");
+                LocalDateTime active = employee.getActive();
+                String activeString = active.format(formatter);
+                
+                //LocalDateTime inactive = employee.getInactive();
+                //String inactiveString = inactive.format(formatter);
+                
+                String badge = String.valueOf(employee.getBadge());
+                String department = String.valueOf(employee.getDepartment());
+                String shift = String.valueOf(employee.getShift());
+                String employeetype = String.valueOf(employee.getEmployeeType());
+                
+                ps = conn.prepareStatement(UPDATE);
+                ps.setString(1, first);
+                ps.setString(2, middle);
+                ps.setString(3, last);
+                ps.setString(4, activeString);
+                //ps.setString(5, inactiveString);
+                ps.setString(6, badge);
+                ps.setString(7, department);
+                ps.setString(8, shift);
+                ps.setString(9, employeetype);
+                // NOT DONE YOU NEED TO PUT EMPLOYEEID IN THE LAST SLOT OF THE PS
+                
+                int updateCount = ps.executeUpdate();
+                
+                if (updateCount > 0) {
+                    
+                    result = true;
+   
+                }
+            }
+            
+        }
+        
+        catch (Exception e) { e.printStackTrace(); }
+        
+        finally {
+            
+            if (ps != null) { try { ps.close(); } catch (Exception e) { e.printStackTrace(); } }
+            
+        }
+        
+        return result;
     }
 }
