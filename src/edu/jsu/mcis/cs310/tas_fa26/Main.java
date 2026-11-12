@@ -16,32 +16,6 @@ public class Main {
         // Test Database Connectivity.  First, get DAO objects ...
 
         DAOFactory daoFactory = new DAOFactory("tas.jdbc");
-        
-        LocalTime start = LocalTime.parse("22:30:00");
-        LocalTime stop = LocalTime.parse("07:00:00");
-        
-        int duration = (int) (ChronoUnit.MINUTES.between(stop, start));
-        
-        System.out.println("Duration: " + duration);
-        
-        /*
-        ShiftDAO dao = daoFactory.getShiftDAO();
-        
-        Shift s = dao.find(1);
-        
-        System.out.println(s);
-        
-        BadgeDAO badgeDAO = daoFactory.getBadgeDAO();
-        
-        // ... then, attempt to find a badge ...
-
-        Badge b = badgeDAO.find("C4F37EFF");
-        
-        // Output should be: "Test Badge: #C4F37EFF (Welch, Travis C)"
-        
-        System.err.println("Test Badge: " + b.toString());
-
-        */
 
     }
 

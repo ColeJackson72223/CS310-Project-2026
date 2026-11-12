@@ -12,6 +12,7 @@ import java.io.IOException;
 import java.io.Writer;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Map;
 
 /**
  *
@@ -19,15 +20,16 @@ import java.time.format.DateTimeFormatter;
  */
 public class Employee implements Jsonable {
 
-    private final int id;
-    private final String firstname, middlename, lastname;
-    private final LocalDateTime active;
-    private final Badge badge;
-    private final Department department;
-    private final Shift shift;
-    private final EmployeeType employeeType;
+    private Integer id;
+    private String firstname, middlename, lastname;
+    private LocalDateTime active;
+    private LocalDateTime inactive;
+    private Badge badge;
+    private Department department;
+    private Shift shift;
+    private EmployeeType employeeType;
 
-    public Employee(int id, String firstname, String middlename, String lastname,
+    public Employee(Integer id, String firstname, String middlename, String lastname,
                     LocalDateTime active, Badge badge, Department department,
                     Shift shift, EmployeeType employeeType) {
         this.id = id;
@@ -40,16 +42,86 @@ public class Employee implements Jsonable {
         this.shift = shift;
         this.employeeType = employeeType;
     }
+    
+    public Employee(Map<String, Object> parameters) {
+        
+        if (parameters.get("id") == null) {
+            this.id = null;
+        }
+        else {
+            this.id = Integer.valueOf(parameters.get("id").toString());
+        }
+        
+        this.firstname = parameters.get("firstname").toString();
+        this.middlename = parameters.get("middlename").toString();
+        this.lastname = parameters.get("lastname").toString();
+        this.active = (LocalDateTime) parameters.get("active");
+        
+        if (parameters.get("inactive") == null) {
+            this.inactive = null;
+        }
+        else {
+            this.inactive = (LocalDateTime) parameters.get("inactive");
+        }
+        
+        this.badge = (Badge) parameters.get("badge");
+        this.department = (Department) parameters.get("department");
+        this.shift = (Shift) parameters.get("shift");
+        this.employeeType = (EmployeeType) parameters.get("employeetype");
+    }
 
     public int getId() { return id; }
     public String getFirstname() { return firstname; }
     public String getMiddlename() { return middlename; }
     public String getLastname() { return lastname; }
     public LocalDateTime getActive() { return active; }
+    public LocalDateTime getInactive() { return inactive; }
     public Badge getBadge() { return badge; }
     public Department getDepartment() { return department; }
     public Shift getShift() { return shift; }
     public EmployeeType getEmployeeType() { return employeeType; }
+    
+    public void setId(Integer id){
+        this.id = id;
+    }
+    
+    public void setDepartment(Department department){
+        this.department = department;
+    }
+    
+    public void setShift(Shift shift){
+        this.shift = shift;
+    }
+    
+    public void setBadge(Badge badge) {
+        this.badge = badge;
+    }
+    
+    public void setEmployeetype(EmployeeType employeetype){
+        this.employeeType = employeetype;
+    }
+    
+    public void setActive(LocalDateTime active){
+        this.active = active;
+    }
+    
+    public void setInactive(LocalDateTime inactive){
+        this.inactive = inactive;
+    }
+    
+    public void setFirstname(String firstName){
+        this.firstname = firstName;
+    }
+    
+    public void setMiddlename(String middleName){
+        this.middlename = middleName;
+    }
+    
+    public void setLastname(String lastName){
+        this.lastname = lastName;
+    }
+    
+    
 
     @Override
     public String toString() {
@@ -93,6 +165,6 @@ public class Employee implements Jsonable {
         return json;
     }
 
-    }
+}
 
 

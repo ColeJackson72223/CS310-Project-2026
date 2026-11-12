@@ -26,7 +26,14 @@ public final class DAOUtility {
     private DAOUtility() {
         // Prevent instantiation
     }
-
+/**
+ * Converts a list of employee punches into a JSON-formatted string.
+ * Includes punch IDs, terminal IDs, badge IDs, timestamps,
+ * punch types, and adjustment information.
+ *
+ * @param punchList The list of punches to serialize.
+ * @return A JSON string containing the punch records.
+ */
     public static String getPunchListAsJSON(ArrayList<Punch> punchList) {
 
         JsonArray jsonArray = new JsonArray();
@@ -75,7 +82,17 @@ public final class DAOUtility {
 
         return Jsoner.serialize(jsonArray);
     }
-
+    /**
+ * Converts a list of punches into a JSON string that includes
+ * the punch records, total minutes worked, and absenteeism percentage
+ * for the weekly pay period.
+ *
+ * @param punchlist The list of punches to serialize.
+ * @param shift The employee's shift containing the daily schedules.
+ * @return A JSON string containing the punches, total worked
+ *         minutes, and absenteeism percentage.
+ * @throws IllegalStateException If the punch JSON cannot be parsed.
+ */
 public static String getPunchListPlusTotalsAsJSON(
         ArrayList<Punch> punchlist, Shift shift) {
 
@@ -132,7 +149,15 @@ catch (JsonException e) {
 
     return Jsoner.serialize(json);
 }
-
+/**
+ * Calculates the total minutes worked by an employee during
+ * a single day using adjusted punch timestamps.
+ * Applies lunch deductions according to the daily shift schedule.
+ *
+ * @param dailypunchlist The employee's punches for a single day.
+ * @param shift The employee's shift containing the daily schedule.
+ * @return The total number of minutes worked during the day.
+ */
 public static int calculateTotalMinutes(ArrayList<Punch> dailypunchlist, Shift shift) {
 
     int totalMinutes = 0;
@@ -212,7 +237,15 @@ public static int calculateTotalMinutes(ArrayList<Punch> dailypunchlist, Shift s
 
     return Math.max(totalMinutes, 0);
     }
-
+/**
+ * Calculates an employee's absenteeism percentage for a
+ * weekly pay period based on scheduled and worked minutes.
+ * Uses daily shift schedules and accounts for schedule overrides.
+ *
+ * @param punchlist The employee's punches for the pay period.
+ * @param shift The employee's shift containing the daily schedules.
+ * @return The absenteeism percentage rounded to two decimal places.
+ */
     public static BigDecimal calculateAbsenteeism(
         ArrayList<Punch> punchlist, Shift shift) {
 
