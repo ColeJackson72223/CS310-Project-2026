@@ -115,7 +115,7 @@ public class Punch implements Jsonable {
                 day == DayOfWeek.SATURDAY ||
                 day == DayOfWeek.SUNDAY;
         
-        if (!weekend) {
+                if (!weekend) {
         
         if (punchtype == EventType.CLOCK_IN){
             
@@ -141,7 +141,7 @@ public class Punch implements Jsonable {
             adjusted = shiftStart;
             adjustmenttype = PunchAdjustmentType.SHIFT_START;
         }
-           
+ 
          else if (old.isAfter(
                          shiftStart.plusMinutes(gracePeriod))
                 && (old.isBefore(
