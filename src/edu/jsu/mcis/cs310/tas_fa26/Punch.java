@@ -7,18 +7,60 @@ import java.time.format.DateTimeFormatter;
 import com.github.cliftonlabs.json_simple.*;
 import java.io.IOException;
 import java.io.Writer;
-
+/**
+ * Represents an employee time clock punch, including its
+ * original timestamp, adjusted timestamp, event type,
+ * and associated badge and terminal information.
+ * Provides methods for adjusting punches according to
+ * employee shift schedules and converting punches to JSON.
+ *
+ * @author Brayden H.
+ */
 public class Punch implements Jsonable {
-    private final Integer id;
-    private final Integer terminalid;
-    private final Badge badge;
-    private final LocalDateTime originaltimestamp;
-    private final EventType punchtype;
+    /**
+ * The unique database ID of the punch.
+ */
+private final Integer id;
+
+/**
+ * The ID of the terminal where the punch was recorded.
+ */
+private final Integer terminalid;
+
+/**
+ * The employee badge associated with the punch.
+ */
+private final Badge badge;
+
+/**
+ * The original date and time when the punch occurred.
+ */
+private final LocalDateTime originaltimestamp;
+
+/**
+ * The type of punch, such as clock in, clock out, or time out.
+ */
+private final EventType punchtype;
+
+/**
+ * The date and time after applying shift adjustment rules.
+ */
+private LocalDateTime adjustedtimestamp;
+
+/**
+ * The type of adjustment applied to the punch.
+ */
+private PunchAdjustmentType adjustmenttype;
     
-    private LocalDateTime adjustedtimestamp;
-    private PunchAdjustmentType adjustmenttype;
-    
-    
+   /**
+ * Creates a punch using an existing database record.
+ *
+ * @param id The unique database ID of the punch.
+ * @param terminalid The ID of the terminal recording the punch.
+ * @param badge The employee badge associated with the punch.
+ * @param originaltimestamp The original date and time of the punch.
+ * @param punchtype The type of punch recorded.
+ */ 
     public Punch(int id, int terminalid, Badge badge,
              LocalDateTime originaltimestamp, EventType punchtype) {
 
@@ -30,7 +72,14 @@ public class Punch implements Jsonable {
     this.adjustedtimestamp = null;
     this.adjustmenttype = null;
 }
-    
+   /**
+ * Creates a new punch using the current date and time.
+ * The punch ID remains null until assigned by the database.
+ *
+ * @param terminalid The ID of the terminal recording the punch.
+ * @param badge The employee badge associated with the punch.
+ * @param punchtype The type of punch recorded.
+ */ 
     public Punch(int terminalid, Badge badge, EventType punchtype) {
         
         this.id = null;
@@ -43,35 +92,68 @@ public class Punch implements Jsonable {
 
     }
     
-    
+    /**
+ * Returns the unique database ID of the punch.
+ *
+ * @return The punch ID, or null if not yet assigned.
+ */
     public Integer getID () {
         return id;
     }
-    
+   /**
+ * Returns the terminal where the punch was recorded.
+ *
+ * @return The terminal ID.
+ */ 
     public Integer getTerminalid () {
         return terminalid;
     }
-    
+  /**
+ * Returns the employee badge associated with the punch.
+ *
+ * @return The employee badge.
+ */  
     public Badge getBadge () {
         return badge;
     }
-    
+  /**
+ * Returns the original date and time of the punch.
+ *
+ * @return The original punch timestamp.
+ */  
     public LocalDateTime getOriginaltimestamp () {
         return originaltimestamp;
     }
-    
+  /**
+ * Returns the type of punch recorded.
+ *
+ * @return The punch event type.
+ */  
     public EventType getPunchtype () {
         return punchtype;
     }
-    
+   /**
+ * Returns the timestamp after shift adjustment rules are applied.
+ *
+ * @return The adjusted timestamp, or null if not yet adjusted.
+ */ 
     public LocalDateTime getAdjustedtimestamp () {
         return adjustedtimestamp;
     }
-    
+  /**
+ * Returns the type of adjustment applied to the punch.
+ *
+ * @return The adjustment type, or null if not yet adjusted.
+ */  
     public PunchAdjustmentType getAdjustmenttype () {
         return adjustmenttype;
     }
-    
+  /**
+ * Returns the punch information using its original timestamp.
+ * Includes the employee's badge ID, punch type, and date and time.
+ *
+ * @return A formatted string containing the original punch details.
+ */  
     public String printOriginal() {
         
         DateTimeFormatter formatter = 
@@ -85,7 +167,14 @@ public class Punch implements Jsonable {
         return s.toString();
         
     }
-    
+ /**
+ * Adjusts the punch timestamp according to the employee's
+ * daily shift schedule. Applies shift start and stop rules,
+ * grace periods, dock penalties, lunch adjustments, and
+ * interval rounding.
+ *
+ * @param s The shift containing the daily adjustment rules.
+ */   
     public void adjust(Shift s){
         LocalDateTime old = originaltimestamp;
         LocalDateTime adjusted = old;
@@ -115,7 +204,7 @@ public class Punch implements Jsonable {
                 day == DayOfWeek.SATURDAY ||
                 day == DayOfWeek.SUNDAY;
         
-        if (!weekend) {
+                if (!weekend) {
         
         if (punchtype == EventType.CLOCK_IN){
             
@@ -141,7 +230,7 @@ public class Punch implements Jsonable {
             adjusted = shiftStart;
             adjustmenttype = PunchAdjustmentType.SHIFT_START;
         }
-           
+ 
          else if (old.isAfter(
                          shiftStart.plusMinutes(gracePeriod))
                 && (old.isBefore(
@@ -229,7 +318,14 @@ public class Punch implements Jsonable {
         adjustedtimestamp = adjusted.withSecond(0).withNano(0);
             }
     
-    
+    /**
+ * Returns the punch information using its adjusted timestamp.
+ * Includes the employee's badge ID, punch type, and date and time.
+ * If the punch has been adjusted, the adjustment type is also shown.
+ * Otherwise, the original timestamp is used.
+ *
+ * @return A formatted string containing the punch details.
+ */
         public String printAdjusted() {
 
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("EEE MM/dd/yyyy HH:mm:ss");
@@ -250,26 +346,49 @@ public class Punch implements Jsonable {
 }
 
         
-
+/**
+ * Returns a string representation of the punch
+ * using its original timestamp.
+ *
+ * @return A formatted string containing the original punch details.
+ */
     
     @Override
     public String toString() {
         
         return printOriginal();
     }
-      
+    /**
+ * Converts this punch into a JSON-formatted string.
+ * Includes the punch ID, terminal ID, badge information,
+ * timestamps, event type, and adjustment type.
+ *
+ * @return A JSON string representing this punch.
+ */  
         @Override
     public String toJson() {
         final JsonObject json = toJsonObject();
         return Jsoner.serialize(json);
     }
-
+/**
+ * Writes the punch information in JSON format
+ * to the specified Writer.
+ *
+ * @param writable The Writer that receives the JSON output.
+ * @throws IOException If an error occurs while writing the JSON.
+ */
     @Override
     public void toJson(final Writer writable) throws IOException {
         final JsonObject json = toJsonObject();
         json.toJson(writable);
     }
-
+/**
+ * Creates a JSON object containing the punch ID, terminal ID,
+ * badge information, original and adjusted timestamps,
+ * event type, and adjustment type.
+ *
+ * @return A JsonObject representing this punch.
+ */
     private JsonObject toJsonObject() {
         JsonObject json = new JsonObject();
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern(
