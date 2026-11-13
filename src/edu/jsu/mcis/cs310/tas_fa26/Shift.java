@@ -11,8 +11,8 @@ import java.io.Writer;
 
 public class Shift implements Jsonable {
 
-    private final Integer id;
-    private final String description;
+    private Integer id;
+    private String description;
 
     private DailySchedule defaultschedule;
     private HashMap<String, DailySchedule> dailyschedule;
@@ -39,16 +39,16 @@ public class Shift implements Jsonable {
 
     }
     
-    public Integer setId() {
-        return id;
+    public void setId(Integer id) {
+        this.id = id;
     }
     
     public Integer getId() {
         return id;
     }
     
-    public String setDescription() {
-        return description;
+    public void setDescription(String description) {
+        this.description = description;
     }
     
     public String getDescription() {
@@ -56,8 +56,8 @@ public class Shift implements Jsonable {
     }
     
     
-    public DailySchedule setDefaultschedule() {
-        return defaultschedule;
+    public void setDefaultschedule(DailySchedule defaultschedule) {
+        this.defaultschedule = defaultschedule;
     }
     
     public DailySchedule getDefaultschedule() {

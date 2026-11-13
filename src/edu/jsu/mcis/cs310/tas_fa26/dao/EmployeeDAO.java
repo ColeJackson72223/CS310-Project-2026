@@ -23,7 +23,7 @@ public class EmployeeDAO {
     private static final String DELETE = "DELETE FROM employee WHERE id = ?";
     private static final String UPDATE = "UPDATE employee SET firstname = ?,"
             + "middlename = ?, lastname = ?, active = ?, inactive = ?, badgeid = ?, "
-            + "department = ?, shift = ?, employeetypeid = ? WHERE id = ?";
+            + "departmentid = ?, shiftid = ?, employeetypeid = ? WHERE id = ?";
 
     private final DAOFactory daoFactory;
 
@@ -247,7 +247,7 @@ public class EmployeeDAO {
                 String middle = employee.getMiddlename();
                 String last = employee.getLastname();
                 
-                DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm:ss");
+                DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
                 LocalDateTime active = employee.getActive();
                 String activeString = active.format(formatter);
                 
