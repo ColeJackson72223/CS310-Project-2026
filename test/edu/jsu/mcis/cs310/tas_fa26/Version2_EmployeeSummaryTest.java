@@ -110,81 +110,64 @@ public class Version2_EmployeeSummaryTest {
 
     }
         
-@Test
-public void testEmployeeSummaryAllDepartments() throws Exception {
+    @Test
+    public void testEmployeeSummaryAllDepartments() throws Exception {
 
-    String jsonActualString = reportDAO.getEmployeeSummary(null);
+        String jsonActualString = reportDAO.getEmployeeSummary(null);
 
-    JsonArray jsonActual =
-            (JsonArray) Jsoner.deserialize(jsonActualString);
+        JsonArray jsonActual =(JsonArray) Jsoner.deserialize(jsonActualString);
 
-    assertNotNull(jsonActual);
-    assertTrue(jsonActual.size() > 0);
+        assertNotNull(jsonActual);
+        assertTrue(jsonActual.size() > 0);
 
-    java.util.Set<String> departments = new java.util.HashSet<>();
+        java.util.Set<String> departments = new java.util.HashSet<>();
 
-    for (Object item : jsonActual) {
-        JsonObject employee = (JsonObject) item;
-        departments.add((String) employee.get("department"));
+        for (Object item : jsonActual) {
+            JsonObject employee = (JsonObject) item;
+            departments.add((String) employee.get("department"));
+        }
+
+        assertTrue(departments.size() > 1);
+        assertTrue(departments.contains("Cleaning"));
+        assertTrue(departments.contains("Press"));
+        assertTrue(departments.contains("Shipping"));
+        JsonArray cleaning = (JsonArray) Jsoner.deserialize(
+        reportDAO.getEmployeeSummary(2));
+
+        assertTrue(jsonActual.size() > cleaning.size());
     }
 
-    // Verify that multiple departments are included.
-    assertTrue(departments.size() > 1);
+    @Test
+    public void testEmployeeSummaryAlphabeticalOrder() throws Exception {
 
-    assertTrue(departments.contains("Cleaning"));
-    assertTrue(departments.contains("Press"));
-    assertTrue(departments.contains("Shipping"));
+        String jsonActualString = reportDAO.getEmployeeSummary(null);
 
-    // All-department report should contain more employees
-    // than an individual department report.
-    JsonArray cleaning = (JsonArray) Jsoner.deserialize(
-            reportDAO.getEmployeeSummary(2));
+        JsonArray jsonActual = (JsonArray) Jsoner.deserialize(jsonActualString);
 
-    assertTrue(jsonActual.size() > cleaning.size());
-}
+        assertNotNull(jsonActual);
+        assertTrue(jsonActual.size() > 0);
+        JsonObject previous = (JsonObject) jsonActual.get(0);
 
-@Test
-public void testEmployeeSummaryAlphabeticalOrder() throws Exception {
+        for (int i = 1; i < jsonActual.size(); i++) {
+            JsonObject current = (JsonObject) jsonActual.get(i);
 
-    String jsonActualString = reportDAO.getEmployeeSummary(null);
+            int comparison = previous.get("department").toString().compareTo(current.get("department").toString());
 
-    JsonArray jsonActual =
-            (JsonArray) Jsoner.deserialize(jsonActualString);
+            if (comparison == 0) {
+                comparison = previous.get("firstname").toString().compareTo(current.get("firstname").toString());
+            }
 
-    assertNotNull(jsonActual);
-    assertTrue(jsonActual.size() > 0);
+            if (comparison == 0) {
+                comparison = previous.get("lastname").toString().compareTo(current.get("lastname").toString());
+            }
 
-    JsonObject previous = (JsonObject) jsonActual.get(0);
+            if (comparison == 0) {
+                comparison = previous.get("middlename").toString().compareTo(current.get("middlename").toString());
+            }
 
-    for (int i = 1; i < jsonActual.size(); i++) {
-
-        JsonObject current = (JsonObject) jsonActual.get(i);
-
-        int comparison = previous.get("department").toString()
-                .compareTo(current.get("department").toString());
-
-        if (comparison == 0) {
-            comparison = previous.get("firstname").toString()
-                    .compareTo(current.get("firstname").toString());
+            assertTrue("Employees are not in alphabetical order at index " + i,comparison <= 0);
+            previous = current;
         }
-
-        if (comparison == 0) {
-            comparison = previous.get("lastname").toString()
-                    .compareTo(current.get("lastname").toString());
-        }
-
-        if (comparison == 0) {
-            comparison = previous.get("middlename").toString()
-                    .compareTo(current.get("middlename").toString());
-        }
-
-        assertTrue(
-                "Employees are not in alphabetical order at index " + i,
-                comparison <= 0
-        );
-
-        previous = current;
     }
-}
 
-}
+    }

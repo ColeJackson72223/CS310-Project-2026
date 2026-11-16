@@ -60,8 +60,8 @@ public class EmployeeDAO {
                         Timestamp ts = rs.getTimestamp("active");
                         LocalDateTime active = (ts != null) ? ts.toLocalDateTime() : null;
                         
-                        //Timestamp its = rs.getTimestamp("inactive");
-                        //LocalDateTime inactive = (its != null) ? its.toLocalDateTime() : null;
+                       Timestamp its = rs.getTimestamp("inactive");
+                       LocalDateTime inactive = (its != null) ? its.toLocalDateTime() : null;
 
                         Badge badge = daoFactory.getBadgeDAO().find(rs.getString("badgeid"));
                         Department department = daoFactory.getDepartmentDAO().find(rs.getInt("departmentid"));
@@ -75,6 +75,7 @@ public class EmployeeDAO {
 
                         employee = new Employee(id, firstname, middlename, lastname,
                                 active, badge, department, shift, type);
+                        employee.setInactive(inactive);
                     }
                 }
             }
