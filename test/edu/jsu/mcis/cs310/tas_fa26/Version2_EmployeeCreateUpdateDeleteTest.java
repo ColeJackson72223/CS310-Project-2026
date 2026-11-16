@@ -32,7 +32,9 @@ public class Version2_EmployeeCreateUpdateDeleteTest {
         HashMap<String, Object> params = new HashMap<>();
         
         params.put("department", departmentDao.find(5));
-        params.put("shift", shiftDao.find(1));
+        
+        Shift s = shiftDao.find(1);
+        params.put("shift", s);
         
         params.put("firstname", firstname);
         params.put("middlename", middlename);
@@ -168,6 +170,9 @@ public class Version2_EmployeeCreateUpdateDeleteTest {
         }
         
         /* Compare Test Employee JsonObjects */
+        
+        System.err.println("Expected: " + Jsoner.serialize(expected));
+        System.err.println("Actual: " + Jsoner.serialize(actual));
         
         assertEquals(expected, actual);
 

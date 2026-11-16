@@ -151,14 +151,17 @@ public class Employee implements Jsonable {
     }
 
     private JsonObject toJsonObject() {
+        
         JsonObject json = new JsonObject();
+        DateTimeFormatter dtf = DateTimeFormatter.ofPattern("MM/dd/yyyy");
+        
         json.put("id", this.id);
         json.put("firstname", this.firstname);
         json.put("middlename", this.middlename);
         json.put("lastname", this.lastname);
         json.put("employeetype", this.employeeType.toString());
-        json.put("active", this.active.format(DateTimeFormatter.ofPattern("MM/dd/yyyy")));
-        json.put("inactive", null);
+        json.put("active", this.active.format(dtf));
+        json.put("inactive", (null != this.inactive ? this.inactive.format (dtf) : null));
         json.put("badge", Jsoner.deserialize(this.badge.toJson(), new JsonObject()));
         json.put("department", Jsoner.deserialize(this.department.toJson(), new JsonObject()));
         json.put("shift", Jsoner.deserialize(this.shift.toJson(), new JsonObject()));

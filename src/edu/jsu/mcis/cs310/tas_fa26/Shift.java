@@ -22,12 +22,12 @@ public class Shift implements Jsonable {
     /**
  * The unique database ID of the shift.
  */
-private final Integer id;
-
-/**
+    private Integer id;
+    
+    /**
  * The name or description of the shift.
  */
-private final String description;
+    private String description;
 
 /**
  * The default daily schedule containing the shift's
@@ -69,30 +69,24 @@ private HashMap<String, DailySchedule> dailyschedule;
         catch (Exception e) { e.printStackTrace(); }
 
     }
-    /**
- * Returns the shift's database ID.
- *
- * @return The unique shift ID.
- */
-    public Integer setId() {
-        return id;
+
+    public void setId(Integer id) {
+        this.id = id;
     }
     /**
  * Returns the shift's database ID.
  *
  * @return The unique shift ID.
  */
+    
     public Integer getId() {
         return id;
     }
-   /**
- * Returns the shift description.
- *
- * @return The shift description.
- */ 
-    public String setDescription() {
-        return description;
+    
+    public void setDescription(String description) {
+        this.description = description;
     }
+    
   /**
  * Returns the shift description.
  *
@@ -102,14 +96,11 @@ private HashMap<String, DailySchedule> dailyschedule;
         return description;
     }
     
-   /**
- * Returns the default daily schedule for this shift.
- *
- * @return The default daily schedule.
- */ 
-    public DailySchedule setDefaultschedule() {
-        return defaultschedule;
+
+    public void setDefaultschedule(DailySchedule defaultschedule) {
+        this.defaultschedule = defaultschedule;
     }
+    
   /**
  * Returns the default daily schedule for this shift.
  *

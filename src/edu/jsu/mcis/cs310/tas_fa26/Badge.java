@@ -9,7 +9,7 @@ import java.util.zip.CRC32;
 
 public class Badge implements Jsonable {
 
-    private final String id, description;
+    private String id, description;
 
     public Badge(String id, String description) {
         this.id = id;
@@ -31,6 +31,14 @@ public class Badge implements Jsonable {
 
     public String getDescription() {
         return description;
+    }
+    
+    public void setId(String id) {
+        this.id = id;
+    }
+    
+    public void setDescription(String description) {
+        this.description = description;
     }
 
     @Override

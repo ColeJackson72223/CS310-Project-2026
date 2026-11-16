@@ -23,7 +23,7 @@ public class EmployeeDAO {
     private static final String DELETE = "DELETE FROM employee WHERE id = ?";
     private static final String UPDATE = "UPDATE employee SET firstname = ?,"
             + "middlename = ?, lastname = ?, active = ?, inactive = ?, badgeid = ?, "
-            + "department = ?, shift = ?, employeetypeid = ? WHERE id = ?";
+            + "departmentid = ?, shiftid = ?, employeetypeid = ? WHERE id = ?";
 
     private final DAOFactory daoFactory;
 
@@ -60,8 +60,8 @@ public class EmployeeDAO {
                         Timestamp ts = rs.getTimestamp("active");
                         LocalDateTime active = (ts != null) ? ts.toLocalDateTime() : null;
                         
-                        //Timestamp its = rs.getTimestamp("inactive");
-                        //LocalDateTime inactive = (its != null) ? its.toLocalDateTime() : null;
+                       Timestamp its = rs.getTimestamp("inactive");
+                       LocalDateTime inactive = (its != null) ? its.toLocalDateTime() : null;
 
                         Badge badge = daoFactory.getBadgeDAO().find(rs.getString("badgeid"));
                         Department department = daoFactory.getDepartmentDAO().find(rs.getInt("departmentid"));
@@ -75,6 +75,7 @@ public class EmployeeDAO {
 
                         employee = new Employee(id, firstname, middlename, lastname,
                                 active, badge, department, shift, type);
+                        employee.setInactive(inactive);
                     }
                 }
             }
@@ -247,7 +248,7 @@ public class EmployeeDAO {
                 String middle = employee.getMiddlename();
                 String last = employee.getLastname();
                 
-                DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm:ss");
+                DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
                 LocalDateTime active = employee.getActive();
                 String activeString = active.format(formatter);
                 
