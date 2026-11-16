@@ -159,20 +159,21 @@ catch (JsonException e) {
  * @return The total number of minutes worked during the day.
  */
 public static int calculateTotalMinutes(ArrayList<Punch> dailypunchlist, Shift shift) {
-
+    if (dailypunchlist == null || dailypunchlist.isEmpty()) {
+        return 0;
+        }
+    
     int totalMinutes = 0;
     LocalDateTime clockInTime = null;
 
-    boolean hasLunchStart = false;
-    boolean hasLunchStop = false;
-    boolean spansLunch = false;
-    
-    if (dailypunchlist == null || dailypunchlist.isEmpty()) {
-        return 0;
-    }
 
-    DailySchedule schedule = shift.getDailySchedule(
-            dailypunchlist.get(0).getOriginaltimestamp().getDayOfWeek());
+    
+    
+    DayOfWeek day = dailypunchlist.get(0).getOriginaltimestamp().getDayOfWeek();
+    DailySchedule schedule = shift.getDailySchedule(day);
+    boolean weekend = (day == DayOfWeek.SATURDAY || day == DayOfWeek.SUNDAY);
+    
+            
     
     for (Punch punch : dailypunchlist) {
 
@@ -185,58 +186,32 @@ public static int calculateTotalMinutes(ArrayList<Punch> dailypunchlist, Shift s
         switch (punch.getPunchtype()) {
 
             case CLOCK_IN -> {
-                clockInTime = timestamp;
-
-                if (punch.getAdjustmenttype() == PunchAdjustmentType.LUNCH_STOP) {
-                    hasLunchStop = true;
-                }
+                if (clockInTime == null) {
+                    clockInTime = timestamp;
+                }         
             }
-
             case CLOCK_OUT -> {
+                
                 if (clockInTime != null) {
-                    LocalDateTime lunchStart = clockInTime.toLocalDate()
-                            .atTime(schedule.getLunchstart());
-                    LocalDateTime lunchStop = clockInTime.toLocalDate()
-                            .atTime(schedule.getLunchstop());
+                    int intervalMinutes = (int) Duration.between(
+                            clockInTime, timestamp).toMinutes();
                     
-                    if(clockInTime.isBefore(lunchStop)
-                            && timestamp.isAfter(lunchStart)) {
-                        spansLunch = true;
+                    if (!weekend && intervalMinutes > schedule.getLunchthreshold()){
+                        intervalMinutes -= schedule.getLunchduration();
                     }
                     
-                    totalMinutes += (int) Duration.between(
-                            clockInTime, timestamp
-                    ).toMinutes();
-
+                    totalMinutes += intervalMinutes;
                     clockInTime = null;
                 }
-
-                if (punch.getAdjustmenttype() == PunchAdjustmentType.LUNCH_START) {
-                    hasLunchStart = true;
-                }
             }
-
-            case TIME_OUT -> // Do not count time-out intervals as worked time.
+            case TIME_OUT -> {// Do not count time-out intervals as worked time.
                 
                 clockInTime = null;
+            }
         }
     }
-   if (totalMinutes > schedule.getLunchthreshold()
-        && spansLunch
-        && !(hasLunchStart && hasLunchStop)
-        && !dailypunchlist.stream().anyMatch(p ->
-                p.getPunchtype() == EventType.CLOCK_OUT
-                && p.getAdjustedtimestamp() != null
-                && p.getAdjustedtimestamp().toLocalTime()
-                        .isAfter(schedule.getLunchstart())
-                && p.getAdjustedtimestamp().toLocalTime()
-                        .isBefore(schedule.getLunchstop()))) {
-
-     totalMinutes -= schedule.getLunchduration();
- }
-
     return Math.max(totalMinutes, 0);
-    }
+}
 /**
  * Calculates an employee's absenteeism percentage for a
  * weekly pay period based on scheduled and worked minutes.

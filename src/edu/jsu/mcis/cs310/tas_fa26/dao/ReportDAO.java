@@ -36,32 +36,7 @@ public class ReportDAO {
             "WHERE e.active IS NOT NULL " +
             "AND (? IS NULL OR e.departmentid = ?) " +
             "ORDER BY b.description ASC";
-    
-
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
+          
     private static final String QUERY_HOURS_SUMMARY = 
             "SELECT " +
             "e.id, " +
@@ -191,7 +166,9 @@ public class ReportDAO {
                             
                             double hours = Math.min(totalMinutesWorked , 2400) / 60.0;   // check for rounding ??
                             double OTHours = Math.max(totalMinutesWorked - 2400, 0) / 60.0;
-                                
+                             
+                            
+                            // DO JSON
                             if (hours > 0) {
                               JsonObject employee = new JsonObject();
                               

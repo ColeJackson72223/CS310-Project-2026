@@ -208,37 +208,31 @@ private PunchAdjustmentType adjustmenttype;
         
         if (punchtype == EventType.CLOCK_IN){
             
-           if(old.isBefore(shiftStart)
-                   &&old.isAfter(
-                          shiftStart.minusMinutes(roundInterval))) {
-              adjusted = shiftStart;
-              adjustmenttype = PunchAdjustmentType.SHIFT_START;
+           if(!old.isBefore(shiftStart.minusMinutes(roundInterval))
+               && !old.isAfter(shiftStart)) {
+               adjusted = shiftStart;
+               adjustmenttype = PunchAdjustmentType.SHIFT_START;
               
            }
            
-        else if (old.isAfter(lunchStart)
-                && old.isBefore(lunchStop)) {
-            
-            adjusted = lunchStop;
-            adjustmenttype = PunchAdjustmentType.LUNCH_STOP;
-        }
-        
         else if (old.isAfter(shiftStart)
-                && old.isBefore(
-                        shiftStart.plusMinutes(gracePeriod)))  {
-        
+                && !old.isAfter(shiftStart.plusMinutes(gracePeriod))) {
             adjusted = shiftStart;
             adjustmenttype = PunchAdjustmentType.SHIFT_START;
         }
- 
-         else if (old.isAfter(
-                         shiftStart.plusMinutes(gracePeriod))
-                && (old.isBefore(
-                        shiftStart.plusMinutes(roundInterval)))  
-                    || old.isEqual(shiftStop.minusMinutes(roundInterval))){
+        
+        else if (old.isAfter(shiftStart.plusMinutes(gracePeriod))
+                && !old.isAfter(shiftStart.plusMinutes(roundInterval)))  {
         
             adjusted = shiftStart.plusMinutes(dockPenalty);
             adjustmenttype = PunchAdjustmentType.SHIFT_DOCK;
+        }
+ 
+         else if (!old.isBefore(lunchStart)
+                 && !old.isAfter(lunchStop)){
+             adjusted = lunchStop;
+             adjustmenttype = PunchAdjustmentType.LUNCH_STOP;
+
         }
         
          else {
@@ -250,8 +244,8 @@ private PunchAdjustmentType adjustmenttype;
          else if (punchtype == EventType.CLOCK_OUT){
             
              
-             if (old.isAfter(shiftStop)
-                     && old.isBefore(
+             if (!old.isBefore(shiftStop)
+                     && !old.isAfter(
                              shiftStop.plusMinutes(roundInterval))) {
                  
                  adjusted = shiftStop;
@@ -259,29 +253,28 @@ private PunchAdjustmentType adjustmenttype;
                     
                 }
              
-             else if (old.isAfter(lunchStart)
-                     && old.isBefore(lunchStop)) {
-                 
-                 adjusted = lunchStart;
-                 adjustmenttype = PunchAdjustmentType.LUNCH_START;
-                    
-                }
-             
-              else if (old.isBefore(shiftStop)
-                     && old.isAfter(
-                             shiftStop.minusMinutes(gracePeriod))) {
+             else if (!old.isBefore(shiftStop.minusMinutes(gracePeriod))
+                     && old.isBefore(shiftStop)) {
                  
                  adjusted = shiftStop;
                  adjustmenttype = PunchAdjustmentType.SHIFT_STOP;
                     
                 }
              
-              else if (old.isBefore(shiftStop.minusMinutes(gracePeriod))
-                      && (old.isAfter(shiftStop.minusMinutes(roundInterval))
-                      || old.isEqual(shiftStop.minusMinutes(roundInterval)))) {
+              else if (!old.isBefore(shiftStop.minusMinutes(roundInterval))
+                     && old.isBefore(
+                             shiftStop.minusMinutes(gracePeriod))) {
                  
                  adjusted = shiftStop.minusMinutes(dockPenalty);
                  adjustmenttype = PunchAdjustmentType.SHIFT_DOCK;
+                    
+                }
+             
+              else if (!old.isBefore(lunchStart)
+                      && !old.isAfter(lunchStop)){
+                 
+                 adjusted = lunchStart;
+                 adjustmenttype = PunchAdjustmentType.LUNCH_START;
                     
                 }
              
@@ -294,18 +287,15 @@ private PunchAdjustmentType adjustmenttype;
         if (weekend ||
                 adjustmenttype == PunchAdjustmentType.INTERVAL_ROUND) {
             
-            long intervalSeconds = roundInterval * 60L;
+           int minute = old.getMinute();
             
-            long secondsOfDay =
-                    old.toLocalTime().toSecondOfDay();
+            int halfInterval = (int) Math.ceil(roundInterval /2.0);
             
-            long roundedSeconds =
-                    Math.round((double) secondsOfDay / intervalSeconds)
-                    * intervalSeconds;
+            int roundedMinutes = ((minute + halfInterval) / roundInterval) * roundInterval;
             
             adjusted = old.toLocalDate()
-                    .atStartOfDay()
-                    .plusSeconds(roundedSeconds);
+                    .atTime(old.getHour(), 0)
+                    .plusMinutes(roundedMinutes);
             
             if (adjusted.equals(old.withSecond(0).withNano(0))) {
                 adjustmenttype = PunchAdjustmentType.NONE;
