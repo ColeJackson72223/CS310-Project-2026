@@ -8,10 +8,10 @@ import java.util.ArrayList;
 import java.util.Locale;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-
-
-
-
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.Comparator;
+import java.util.List;
 
 import com.github.cliftonlabs.json_simple.*;
 import java.sql.*;
@@ -37,6 +37,33 @@ public class ReportDAO {
             "AND (? IS NULL OR e.departmentid = ?) " +
             "ORDER BY b.description ASC";
     
+
+private static final String QUERY_WHOS_IN_WHOS_OUT =
+        "SELECT " +
+        "e.firstname, " +
+        "e.lastname, " +
+        "e.badgeid, " +
+        "e.employeetypeid, " +
+        "s.description AS shift, " +
+        "latest.eventtypeid, " +
+        "latest.timestamp AS arrivaltime " +
+        "FROM employee e " +
+        "INNER JOIN shift s ON e.shiftid = s.id " +
+        "LEFT JOIN event latest ON latest.id = ( " +
+        "    SELECT ev.id " +
+        "    FROM event ev " +
+        "    WHERE ev.badgeid = e.badgeid " +
+        "    AND ev.timestamp <= ? " +
+        "    ORDER BY ev.timestamp DESC, ev.id DESC " +
+        "    LIMIT 1 " +
+        ") " +
+        "WHERE e.active IS NOT NULL " +
+        "AND (? IS NULL OR e.departmentid = ?) " +
+        "ORDER BY " +
+        "CASE WHEN latest.eventtypeid = 1 THEN 0 ELSE 1 END ASC, " +
+        "e.employeetypeid DESC, " +
+        "e.lastname ASC, " +
+        "e.firstname ASC";
 
     
 
@@ -328,6 +355,112 @@ public String getEmployeeSummary(Integer departmentid) {
 
     return Jsoner.serialize(results);
 }
+
+
+public String getWhosInWhosOut(
+        LocalDateTime datetime, Integer departmentid) {
+
+    JsonArray results = new JsonArray();
+
+    DateTimeFormatter formatter =
+            DateTimeFormatter.ofPattern(
+                    "EEE MM/dd/yyyy HH:mm:ss",
+                    Locale.US
+            );
+
+    try {
+
+        Connection conn = daoFactory.getConnection();
+
+        if (conn.isValid(0)) {
+
+            try (PreparedStatement ps =
+                    conn.prepareStatement(QUERY_WHOS_IN_WHOS_OUT)) {
+
+                ps.setTimestamp(1, Timestamp.valueOf(datetime));
+
+                ps.setObject(2, departmentid, Types.INTEGER);
+                ps.setObject(3, departmentid, Types.INTEGER);
+
+                try (ResultSet rs = ps.executeQuery()) {
+
+                    while (rs.next()) {
+
+                        JsonObject employee = new JsonObject();
+
+                        employee.put(
+                                "firstname",
+                                rs.getString("firstname")
+                        );
+
+                        employee.put(
+                                "lastname",
+                                rs.getString("lastname")
+                        );
+
+                        employee.put(
+                                "badgeid",
+                                rs.getString("badgeid")
+                        );
+
+                        int employeetypeid =
+                                rs.getInt("employeetypeid");
+
+                        employee.put(
+                                "employeetype",
+                                employeetypeid == 1
+                                    ? "Full-Time Employee"
+                                    : "Temporary Employee"
+                        );
+
+                        employee.put(
+                                "shift",
+                                rs.getString("shift")
+                        );
+
+                        int eventtypeid =
+                                rs.getInt("eventtypeid");
+
+                        boolean hasEvent =
+                                !rs.wasNull();
+
+                        if (hasEvent && eventtypeid == 1) {
+
+                            employee.put("status", "In");
+
+                            Timestamp arrival =
+                                    rs.getTimestamp("arrivaltime");
+
+                            if (arrival != null) {
+                                employee.put(
+                                        "arrived",
+                                        arrival.toLocalDateTime()
+                                                .format(formatter)
+                                                .toUpperCase(Locale.US)
+                                );
+                            }
+
+                        } else {
+
+                            employee.put("status", "Out");
+
+                        }
+
+                        results.add(employee);
+                    }
+                }
+            }
+        }
+
+    } catch (SQLException e) {
+
+        throw new DAOException(e.getMessage());
+
+    }
+
+    return Jsoner.serialize(results);
+}
+
 
 }
 
