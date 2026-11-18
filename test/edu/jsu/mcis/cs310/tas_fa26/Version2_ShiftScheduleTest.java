@@ -324,4 +324,58 @@ public class Version2_ShiftScheduleTest {
         
     }
     
+   @Test
+    public void test4DefaultScheduleFallback() {
+
+        ShiftDAO shiftDAO = daoFactory.getShiftDAO();
+        BadgeDAO badgeDAO = daoFactory.getBadgeDAO();
+
+        Badge badge = badgeDAO.find("D2CC71D4");
+        LocalDate date = LocalDate.of(2018, Month.AUGUST, 26);
+
+        Shift shift = shiftDAO.find(badge, date);
+
+        assertNotNull(shift);
+        assertNotNull(shift.getDefaultschedule());
+
+        // Sunday has no individual weekday schedule entry.
+        assertSame(
+           shift.getDefaultschedule(),
+           shift.getDailySchedule(DayOfWeek.SUNDAY)
+    );
+} 
+    @Test
+    public void test5DailyScheduleOverride() {
+
+        ShiftDAO shiftDAO = daoFactory.getShiftDAO();
+        BadgeDAO badgeDAO = daoFactory.getBadgeDAO();
+
+        Badge badge = badgeDAO.find("D2CC71D4");
+        LocalDate date = LocalDate.of(2018, Month.AUGUST, 26);
+
+        Shift shift = shiftDAO.find(badge, date);
+
+        assertNotNull(shift);
+
+        DailySchedule mondaySchedule
+                = shift.getDailySchedule(DayOfWeek.MONDAY);
+
+        DailySchedule tuesdaySchedule
+                = shift.getDailySchedule(DayOfWeek.TUESDAY);
+
+        // Override Wednesday with Monday's schedule.
+        shift.setDailySchedule(DayOfWeek.WEDNESDAY, mondaySchedule);
+
+        // Wednesday should now reference the assigned schedule.
+        assertSame(
+                mondaySchedule,
+                shift.getDailySchedule(DayOfWeek.WEDNESDAY)
+        );
+
+        // Tuesday's schedule should remain unchanged.
+        assertSame(
+                tuesdaySchedule,
+                shift.getDailySchedule(DayOfWeek.TUESDAY)
+        );
+    }
 }
