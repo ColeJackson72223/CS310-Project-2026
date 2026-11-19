@@ -31,5 +31,6 @@ public enum PunchAdjustmentType implements JsonKey {
     public Object getValue() {
         return this.description;
     }
+    // Object Serialization completed- Author: Braden Pierce
 
 }

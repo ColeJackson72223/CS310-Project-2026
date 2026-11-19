@@ -286,4 +286,4 @@ public static int calculateTotalMinutes(ArrayList<Punch> dailypunchlist, Shift s
     }
 }
 
-//code above by Brayden H. and Jeremiah Brand
+//code above by Brayden H., Jeremiah Brand, and Braden Pierce

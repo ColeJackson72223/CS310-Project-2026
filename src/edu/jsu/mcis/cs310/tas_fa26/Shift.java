@@ -216,4 +216,5 @@ private HashMap<String, DailySchedule> dailyschedule;
 
         return json;
     }
+    // Object Serialization completed- Author: Braden Pierce
 }

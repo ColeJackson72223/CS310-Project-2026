@@ -167,6 +167,7 @@ private final BigDecimal percentage;
         json.put("employee", Jsoner.deserialize(employee.toJson(), new JsonObject()));
         return json;
     }
+    // Object Serialization completed- Author: Braden Pierce
 }
 
 //Made by Brayden H.

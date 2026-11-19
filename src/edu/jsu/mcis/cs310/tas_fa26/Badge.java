@@ -70,5 +70,6 @@ public class Badge implements Jsonable {
         json.put("description", this.description);
         return json;
     }
+    // Object Serialization completed- Author: Braden Pierce
 
 }
