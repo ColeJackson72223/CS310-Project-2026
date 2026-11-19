@@ -127,6 +127,7 @@ private final BigDecimal percentage;
  * absenteeism percentage formatted to four decimal places.
  *
  * @return The JSON representation of this record.
+ * Author: Braden Pierce
  */ 
     
     
