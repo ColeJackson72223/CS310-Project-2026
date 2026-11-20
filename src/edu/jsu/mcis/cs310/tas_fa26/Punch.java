@@ -67,7 +67,7 @@ private PunchAdjustmentType adjustmenttype;
     this.id = id;
     this.terminalid = terminalid;
     this.badge = badge;
-    this.originaltimestamp =  LocalDateTime.now().withNano(0);
+    this.originaltimestamp =  originaltimestamp;
     this.punchtype = punchtype;
     this.adjustedtimestamp = null;
     this.adjustmenttype = null;
