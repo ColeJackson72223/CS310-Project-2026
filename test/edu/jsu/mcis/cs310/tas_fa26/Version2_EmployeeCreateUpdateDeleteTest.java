@@ -1,7 +1,7 @@
 package edu.jsu.mcis.cs310.tas_fa26;
 
-import com.github.cliftonlabs.json_simple.*;
 import edu.jsu.mcis.cs310.tas_fa26.dao.*;
+import com.github.cliftonlabs.json_simple.*;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import org.junit.*;
@@ -32,9 +32,7 @@ public class Version2_EmployeeCreateUpdateDeleteTest {
         HashMap<String, Object> params = new HashMap<>();
         
         params.put("department", departmentDao.find(5));
-        
-        Shift s = shiftDao.find(1);
-        params.put("shift", s);
+        params.put("shift", shiftDao.find(1));
         
         params.put("firstname", firstname);
         params.put("middlename", middlename);
@@ -93,6 +91,15 @@ public class Version2_EmployeeCreateUpdateDeleteTest {
         
         json1.remove("id");
         json2.remove("id");
+        
+        /* Delete New Employee and Badge */
+        
+        if (null != employee) {
+            
+            employeeDao.delete(employee.getId());
+            badgeDao.delete(employee.getBadge().getId());
+            
+        }
         
         /* Compare Test Employee JsonObjects */
         
@@ -165,14 +172,20 @@ public class Version2_EmployeeCreateUpdateDeleteTest {
                 actual = (Jsoner.deserialize((null != employee ? employee.toJson() : "{}"), new JsonObject()));
                 actual.remove("id");
                 
+                /* Delete Test Employee and Badge */
+
+                if (null != employee) {
+                    
+                    employeeDao.delete(employee.getId());
+                    badgeDao.delete(employee.getBadge().getId());
+                    
+                }
+                
             }
                     
         }
         
         /* Compare Test Employee JsonObjects */
-        
-        System.err.println("Expected: " + Jsoner.serialize(expected));
-        System.err.println("Actual: " + Jsoner.serialize(actual));
         
         assertEquals(expected, actual);
 
@@ -212,101 +225,9 @@ public class Version2_EmployeeCreateUpdateDeleteTest {
         /* Delete Test Employee from Database */
         
         if (employeeDao.delete(employeeid)) {
-        
-            employee = employeeDao.find(employeeid);
             
-        }
-        
-        assertNull(employee);
-
-    }
-    
-    @Test
-    public void testCreateEmployee2() {
-        
-        int employeeid = 300;
-        
-        /* Acquire DAOs */
-        
-        EmployeeDAO employeeDao = daoFactory.getEmployeeDAO();
-        BadgeDAO badgeDao = daoFactory.getBadgeDAO();
-        
-        /* Delete Existing Test Employee and Badge (if any) */
-        
-        Badge badge = testEmployee1.getBadge();
-        
-        Employee victim = employeeDao.find(badge);
-        
-        if (null != victim) {
-            employeeDao.delete(victim.getId());
-        }
-        
-        badgeDao.delete(badge.getId());
-        
-        /* Add Test Employee and Badge to Database */
-        
-        if (badgeDao.create(badge)) {
+            badgeDao.delete(badge.getId());
             
-            employeeid = employeeDao.create(testEmployee1);
-                    
-        }
-        
-        /* Export Test Employee to JsonObject */
-        
-        JsonObject json1 = (Jsoner.deserialize(testEmployee1.toJson(), new JsonObject()));
-        
-        /* Get Test Employee from Database; Export to JsonObject */
-        
-        Employee employee = employeeDao.find(employeeid);
-        
-        JsonObject json2 = (Jsoner.deserialize((null != employee ? employee.toJson() : "{}"), new JsonObject()));
-        
-        /* Delete IDs from JsonObjects */
-        
-        json1.remove("id");
-        json2.remove("id");
-        
-        /* Compare Test Employee JsonObjects */
-        
-        assertEquals(json1, json2);
-
-    }
-    
-    @Test
-    public void testDeleteEmployee2() {
-        
-        int employeeid = 300;
-        Employee employee = testEmployee1;
-        
-        /* Acquire DAOs */
-        
-        EmployeeDAO employeeDao = daoFactory.getEmployeeDAO();
-        BadgeDAO badgeDao = daoFactory.getBadgeDAO();
-        
-        /* Delete Existing Test Employee and Badge (if any) */
-        
-        Badge badge = testEmployee1.getBadge();
-        
-        Employee victim = employeeDao.find(badge);
-        
-        if (null != victim) {
-            employeeDao.delete(victim.getId());
-        }
-        
-        badgeDao.delete(badge.getId());
-        
-        /* Add Test Employee and Badge to Database */
-        
-        if (badgeDao.create(badge)) {
-            
-            employeeid = employeeDao.create(testEmployee1);
-                    
-        }
-        
-        /* Delete Test Employee from Database */
-        
-        if (employeeDao.delete(employeeid)) {
-        
             employee = employeeDao.find(employeeid);
             
         }
