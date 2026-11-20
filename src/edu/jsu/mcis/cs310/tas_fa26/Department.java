@@ -11,9 +11,8 @@ import java.io.IOException;
 import java.io.Writer;
 
 /**
- * <p>This is the Department class, a simple where its instance fields help
- * represent a department from the database. Also features a toString() method
- * for information visualization via text.</p>
+ * <p>This class holds instance fields that represent a department from the
+ * database.</p>
  * @author Isaac Schuler
  */
 public class Department implements Jsonable {
@@ -39,6 +38,12 @@ public class Department implements Jsonable {
         return terminalid;
     }
     
+    /**
+     * <p>Uses information from Department to create a string for output.</p>
+     * 
+     * @author
+     * @return Stringbuilder string
+     */
     @Override
     public String toString() {
 
