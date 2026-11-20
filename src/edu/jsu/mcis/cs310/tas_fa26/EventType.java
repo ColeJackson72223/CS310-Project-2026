@@ -41,5 +41,6 @@ public enum EventType implements JsonKey {
         }
         return Jsoner.serialize(json);
     }
+    // Object Serialization completed- Author: Braden Pierce
 
 }

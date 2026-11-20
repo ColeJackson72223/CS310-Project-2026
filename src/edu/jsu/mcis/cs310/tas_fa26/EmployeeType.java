@@ -26,4 +26,6 @@ public enum EmployeeType implements JsonKey {
         return this.description;
     }
     
+    // Object Serialization completed- Author: Braden Pierce
+    
 }

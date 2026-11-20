@@ -127,6 +127,7 @@ private final BigDecimal percentage;
  * absenteeism percentage formatted to four decimal places.
  *
  * @return The JSON representation of this record.
+ * Author: Braden Pierce
  */ 
     
     
@@ -167,6 +168,7 @@ private final BigDecimal percentage;
         json.put("employee", Jsoner.deserialize(employee.toJson(), new JsonObject()));
         return json;
     }
+    // Object Serialization completed- Author: Braden Pierce
 }
 
 //Made by Brayden H.

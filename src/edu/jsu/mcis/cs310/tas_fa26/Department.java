@@ -75,4 +75,5 @@ public class Department implements Jsonable {
         json.put("terminalid", Integer.valueOf(this.terminalid));
         return json;
     }
+    // Object Serialization completed- Author: Braden Pierce
 }

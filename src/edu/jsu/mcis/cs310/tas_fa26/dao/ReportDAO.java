@@ -247,6 +247,7 @@ private static final String QUERY_WHOS_IN_WHOS_OUT =
                               
 
                             }
+                            //Initializes ReportDAO- Author: Braden Pierce
                         }
                     }
                 }
@@ -461,6 +462,7 @@ public String getWhosInWhosOut(
 
     return Jsoner.serialize(results);
 }
+// Catches from SQL then returns the results- Author: Braden Pierce
 
 
 }

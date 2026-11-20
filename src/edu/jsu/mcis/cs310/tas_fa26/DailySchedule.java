@@ -136,5 +136,5 @@ public class DailySchedule implements Cloneable, Jsonable {
         json.put("lunchthreshold", lunchthreshold);
         return json;
     }
-
+        // Object Serialization completed- Author: Braden Pierce
 }
