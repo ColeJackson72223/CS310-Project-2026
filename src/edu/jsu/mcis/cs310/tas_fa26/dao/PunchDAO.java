@@ -428,7 +428,7 @@ public ArrayList<Punch> list(Badge badge, LocalDate begin,
 
     return punches;
 }  
-    
+    // Author: Braden Pierce
 }
 
 

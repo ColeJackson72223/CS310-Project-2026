@@ -221,4 +221,98 @@ public class Version2_EmployeeCreateUpdateDeleteTest {
 
     }
     
+    @Test
+    public void testCreateEmployee2() {
+        
+        int employeeid = 300;
+        
+        /* Acquire DAOs */
+        
+        EmployeeDAO employeeDao = daoFactory.getEmployeeDAO();
+        BadgeDAO badgeDao = daoFactory.getBadgeDAO();
+        
+        /* Delete Existing Test Employee and Badge (if any) */
+        
+        Badge badge = testEmployee1.getBadge();
+        
+        Employee victim = employeeDao.find(badge);
+        
+        if (null != victim) {
+            employeeDao.delete(victim.getId());
+        }
+        
+        badgeDao.delete(badge.getId());
+        
+        /* Add Test Employee and Badge to Database */
+        
+        if (badgeDao.create(badge)) {
+            
+            employeeid = employeeDao.create(testEmployee1);
+                    
+        }
+        
+        /* Export Test Employee to JsonObject */
+        
+        JsonObject json1 = (Jsoner.deserialize(testEmployee1.toJson(), new JsonObject()));
+        
+        /* Get Test Employee from Database; Export to JsonObject */
+        
+        Employee employee = employeeDao.find(employeeid);
+        
+        JsonObject json2 = (Jsoner.deserialize((null != employee ? employee.toJson() : "{}"), new JsonObject()));
+        
+        /* Delete IDs from JsonObjects */
+        
+        json1.remove("id");
+        json2.remove("id");
+        
+        /* Compare Test Employee JsonObjects */
+        
+        assertEquals(json1, json2);
+
+    }
+    
+    @Test
+    public void testDeleteEmployee2() {
+        
+        int employeeid = 300;
+        Employee employee = testEmployee1;
+        
+        /* Acquire DAOs */
+        
+        EmployeeDAO employeeDao = daoFactory.getEmployeeDAO();
+        BadgeDAO badgeDao = daoFactory.getBadgeDAO();
+        
+        /* Delete Existing Test Employee and Badge (if any) */
+        
+        Badge badge = testEmployee1.getBadge();
+        
+        Employee victim = employeeDao.find(badge);
+        
+        if (null != victim) {
+            employeeDao.delete(victim.getId());
+        }
+        
+        badgeDao.delete(badge.getId());
+        
+        /* Add Test Employee and Badge to Database */
+        
+        if (badgeDao.create(badge)) {
+            
+            employeeid = employeeDao.create(testEmployee1);
+                    
+        }
+        
+        /* Delete Test Employee from Database */
+        
+        if (employeeDao.delete(employeeid)) {
+        
+            employee = employeeDao.find(employeeid);
+            
+        }
+        
+        assertNull(employee);
+
+    }
+    
 }

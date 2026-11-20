@@ -36,7 +36,6 @@ public class ReportDAO {
             "WHERE e.active IS NOT NULL " +
             "AND (? IS NULL OR e.departmentid = ?) " +
             "ORDER BY b.description ASC";
-    
 
 private static final String QUERY_WHOS_IN_WHOS_OUT =
         "SELECT " +
@@ -220,7 +219,9 @@ private static final String QUERY_WHOS_IN_WHOS_OUT =
                             
                             double hours = Math.min(totalMinutesWorked , 2400) / 60.0;   // check for rounding ??
                             double OTHours = Math.max(totalMinutesWorked - 2400, 0) / 60.0;
-                                
+                             
+                            
+                            // DO JSON
                             if (hours > 0) {
                               JsonObject employee = new JsonObject();
                               
@@ -246,6 +247,7 @@ private static final String QUERY_WHOS_IN_WHOS_OUT =
                               
 
                             }
+                            //Initializes ReportDAO- Author: Braden Pierce
                         }
                     }
                 }
@@ -460,6 +462,7 @@ public String getWhosInWhosOut(
 
     return Jsoner.serialize(results);
 }
+// Catches from SQL then returns the results- Author: Braden Pierce
 
 
 }

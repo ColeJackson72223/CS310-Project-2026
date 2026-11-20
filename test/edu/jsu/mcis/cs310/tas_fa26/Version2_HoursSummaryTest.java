@@ -110,4 +110,53 @@ public class Version2_HoursSummaryTest {
 
     }
     
+    @Test
+    public void testHoursSummaryByDepartment2(){
+        JsonArray jsonExpected = null;
+        JsonArray jsonActual = null;
+        
+        try {
+            String jsonExpectedString = "[{\"employeetype\":\"Full-Time Employee\",\"shift\":\"Shift 1\",\"name\":\"Claude, Lillian A\",\"middlename\":\"A\",\"overtime\":\"0.00\",\"department\":\"Assembly\",\"regular\":\"39.75\",\"lastname\":\"Claude\"},{\"employeetype\":\"Temporary Employee\",\"shift\":\"Shift 1\",\"name\":\"Dahl, Tamara G\",\"middlename\":\"G\",\"overtime\":\"0.00\",\"department\":\"Assembly\",\"regular\":\"6.00\",\"lastname\":\"Dahl\"},{\"employeetype\":\"Full-Time Employee\",\"shift\":\"Shift 1\",\"name\":\"Gaines, Lee E\",\"middlename\":\"E\",\"overtime\":\"0.00\",\"department\":\"Assembly\",\"regular\":\"39.00\",\"lastname\":\"Gaines\"},{\"employeetype\":\"Full-Time Employee\",\"shift\":\"Shift 1\",\"name\":\"Harris, Andrea D\",\"middlename\":\"D\",\"overtime\":\"0.00\",\"department\":\"Assembly\",\"regular\":\"32.00\",\"lastname\":\"Harris\"},{\"employeetype\":\"Temporary Employee\",\"shift\":\"Shift 1\",\"name\":\"Hill, Rose R\",\"middlename\":\"R\",\"overtime\":\"0.00\",\"department\":\"Assembly\",\"regular\":\"25.00\",\"lastname\":\"Hill\"},{\"employeetype\":\"Full-Time Employee\",\"shift\":\"Shift 1\",\"name\":\"Jinks, James R\",\"middlename\":\"R\",\"overtime\":\"4.00\",\"department\":\"Assembly\",\"regular\":\"40.00\",\"lastname\":\"Jinks\"},{\"employeetype\":\"Full-Time Employee\",\"shift\":\"Shift 1\",\"name\":\"King, Harry L\",\"middlename\":\"L\",\"overtime\":\"4.25\",\"department\":\"Assembly\",\"regular\":\"40.00\",\"lastname\":\"King\"},{\"employeetype\":\"Full-Time Employee\",\"shift\":\"Shift 1\",\"name\":\"Kite, Ernest A\",\"middlename\":\"A\",\"overtime\":\"4.00\",\"department\":\"Assembly\",\"regular\":\"40.00\",\"lastname\":\"Kite\"},{\"employeetype\":\"Full-Time Employee\",\"shift\":\"Shift 2\",\"name\":\"Knaus, Robert B\",\"middlename\":\"B\",\"overtime\":\"4.50\",\"department\":\"Assembly\",\"regular\":\"40.00\",\"lastname\":\"Knaus\"},{\"employeetype\":\"Full-Time Employee\",\"shift\":\"Shift 2\",\"name\":\"Lambert, Dorothy G\",\"middlename\":\"G\",\"overtime\":\"0.00\",\"department\":\"Assembly\",\"regular\":\"38.25\",\"lastname\":\"Lambert\"},{\"employeetype\":\"Full-Time Employee\",\"shift\":\"Shift 1\",\"name\":\"Lawson, Matthew J\",\"middlename\":\"J\",\"overtime\":\"1.50\",\"department\":\"Assembly\",\"regular\":\"40.00\",\"lastname\":\"Lawson\"},{\"employeetype\":\"Temporary Employee\",\"shift\":\"Shift 1\",\"name\":\"Lowery, Tracy A\",\"middlename\":\"A\",\"overtime\":\"0.00\",\"department\":\"Assembly\",\"regular\":\"26.00\",\"lastname\":\"Lowery\"},{\"employeetype\":\"Full-Time Employee\",\"shift\":\"Shift 1\",\"name\":\"Melia, Ali J\",\"middlename\":\"J\",\"overtime\":\"5.25\",\"department\":\"Assembly\",\"regular\":\"40.00\",\"lastname\":\"Melia\"},{\"employeetype\":\"Temporary Employee\",\"shift\":\"Shift 1\",\"name\":\"Patterson, Rosalee T\",\"middlename\":\"T\",\"overtime\":\"0.00\",\"department\":\"Assembly\",\"regular\":\"9.00\",\"lastname\":\"Patterson\"},{\"employeetype\":\"Full-Time Employee\",\"shift\":\"Shift 1\",\"name\":\"Sullivan, Mary C\",\"middlename\":\"C\",\"overtime\":\"4.00\",\"department\":\"Assembly\",\"regular\":\"40.00\",\"lastname\":\"Sullivan\"}]";
+
+            jsonExpected = (JsonArray) Jsoner.deserialize(jsonExpectedString);
+            
+            LocalDate date = LocalDate.parse("2018-09-07");
+            String jsonActualString = reportDAO.getHoursSummary(date, 1, null);
+            
+            System.out.println("testHoursSummaryDepartment2 Actual:" + jsonActualString);
+            
+            jsonActual = (JsonArray) Jsoner.deserialize(jsonActualString);
+        }catch(Exception e) {
+            e.printStackTrace();
+        }
+        assertNotNull(jsonExpected);
+        assertNotNull(jsonActual);
+        assertEquals(jsonExpected, jsonActual);
+        
+    }
+    
+    @Test 
+    public void testHoursSummaryByType2(){
+        JsonArray jsonExpected = null;
+        JsonArray jsonActual = null;
+        
+        try {
+            String jsonExpectedString = "[{\"employeetype\":\"Temporary Employee\",\"shift\":\"Shift 1\",\"name\":\"Adams, Cruz C\",\"middlename\":\"C\",\"overtime\":\"13.00\",\"department\":\"Cleaning\",\"regular\":\"40.00\",\"lastname\":\"Adams\"},{\"employeetype\":\"Temporary Employee\",\"shift\":\"Shift 1\",\"name\":\"Chapell, George R\",\"middlename\":\"R\",\"overtime\":\"11.00\",\"department\":\"Assembly\",\"regular\":\"40.00\",\"lastname\":\"Chapell\"},{\"employeetype\":\"Temporary Employee\",\"shift\":\"Shift 1\",\"name\":\"Cusson, Peter H\",\"middlename\":\"H\",\"overtime\":\"0.00\",\"department\":\"Maintenance\",\"regular\":\"40.00\",\"lastname\":\"Cusson\"},{\"employeetype\":\"Temporary Employee\",\"shift\":\"Shift 1\",\"name\":\"Dahl, Tamara G\",\"middlename\":\"G\",\"overtime\":\"14.00\",\"department\":\"Assembly\",\"regular\":\"40.00\",\"lastname\":\"Dahl\"},{\"employeetype\":\"Temporary Employee\",\"shift\":\"Shift 1\",\"name\":\"Dearman, Sarah R\",\"middlename\":\"R\",\"overtime\":\"0.00\",\"department\":\"Hafting\",\"regular\":\"25.00\",\"lastname\":\"Dearman\"},{\"employeetype\":\"Temporary Employee\",\"shift\":\"Shift 1\",\"name\":\"Decker, Betty L\",\"middlename\":\"L\",\"overtime\":\"9.50\",\"department\":\"Hafting\",\"regular\":\"40.00\",\"lastname\":\"Decker\"},{\"employeetype\":\"Temporary Employee\",\"shift\":\"Shift 1\",\"name\":\"Eaton, Curtis M\",\"middlename\":\"M\",\"overtime\":\"14.00\",\"department\":\"Cleaning\",\"regular\":\"40.00\",\"lastname\":\"Eaton\"},{\"employeetype\":\"Temporary Employee\",\"shift\":\"Shift 1\",\"name\":\"Hamm, Doris R\",\"middlename\":\"R\",\"overtime\":\"0.00\",\"department\":\"Hafting\",\"regular\":\"37.75\",\"lastname\":\"Hamm\"},{\"employeetype\":\"Temporary Employee\",\"shift\":\"Shift 1\",\"name\":\"Hill, Rose R\",\"middlename\":\"R\",\"overtime\":\"11.50\",\"department\":\"Assembly\",\"regular\":\"40.00\",\"lastname\":\"Hill\"},{\"employeetype\":\"Temporary Employee\",\"shift\":\"Shift 1\",\"name\":\"King, Norman R\",\"middlename\":\"R\",\"overtime\":\"0.00\",\"department\":\"Grinding\",\"regular\":\"26.75\",\"lastname\":\"King\"},{\"employeetype\":\"Temporary Employee\",\"shift\":\"Shift 1\",\"name\":\"Lowery, Tracy A\",\"middlename\":\"A\",\"overtime\":\"14.00\",\"department\":\"Assembly\",\"regular\":\"40.00\",\"lastname\":\"Lowery\"},{\"employeetype\":\"Temporary Employee\",\"shift\":\"Shift 1\",\"name\":\"McGruder, Patricia W\",\"middlename\":\"W\",\"overtime\":\"0.00\",\"department\":\"Hafting\",\"regular\":\"38.25\",\"lastname\":\"McGruder\"},{\"employeetype\":\"Temporary Employee\",\"shift\":\"Shift 1\",\"name\":\"Merrick, Thomas L\",\"middlename\":\"L\",\"overtime\":\"0.00\",\"department\":\"Assembly\",\"regular\":\"37.75\",\"lastname\":\"Merrick\"},{\"employeetype\":\"Temporary Employee\",\"shift\":\"Shift 1\",\"name\":\"Munday, Paul J\",\"middlename\":\"J\",\"overtime\":\"2.50\",\"department\":\"Grinding\",\"regular\":\"40.00\",\"lastname\":\"Munday\"},{\"employeetype\":\"Temporary Employee\",\"shift\":\"Shift 1\",\"name\":\"Rivers, Sarah R\",\"middlename\":\"R\",\"overtime\":\"10.50\",\"department\":\"Hafting\",\"regular\":\"40.00\",\"lastname\":\"Rivers\"},{\"employeetype\":\"Temporary Employee\",\"shift\":\"Shift 1\",\"name\":\"Rohrbach, Diana T\",\"middlename\":\"T\",\"overtime\":\"0.00\",\"department\":\"Hafting\",\"regular\":\"18.25\",\"lastname\":\"Rohrbach\"},{\"employeetype\":\"Temporary Employee\",\"shift\":\"Shift 1\",\"name\":\"Snow, Bonita G\",\"middlename\":\"G\",\"overtime\":\"0.00\",\"department\":\"Grinding\",\"regular\":\"18.25\",\"lastname\":\"Snow\"},{\"employeetype\":\"Temporary Employee\",\"shift\":\"Shift 1\",\"name\":\"Stevens, Michael E\",\"middlename\":\"E\",\"overtime\":\"14.00\",\"department\":\"Press\",\"regular\":\"40.00\",\"lastname\":\"Stevens\"},{\"employeetype\":\"Temporary Employee\",\"shift\":\"Shift 1\",\"name\":\"Teel, Kelly K\",\"middlename\":\"K\",\"overtime\":\"0.00\",\"department\":\"Assembly\",\"regular\":\"8.00\",\"lastname\":\"Teel\"},{\"employeetype\":\"Temporary Employee\",\"shift\":\"Shift 1\",\"name\":\"Trice, Carol L\",\"middlename\":\"L\",\"overtime\":\"14.25\",\"department\":\"Press\",\"regular\":\"40.00\",\"lastname\":\"Trice\"},{\"employeetype\":\"Temporary Employee\",\"shift\":\"Shift 1\",\"name\":\"Wright, Nadine P\",\"middlename\":\"P\",\"overtime\":\"10.00\",\"department\":\"Shipping\",\"regular\":\"40.00\",\"lastname\":\"Wright\"}]";
+
+            jsonExpected = (JsonArray) Jsoner.deserialize(jsonExpectedString);
+            
+            LocalDate date = LocalDate.parse("2018-09-18");
+            String jsonActualString = reportDAO.getHoursSummary(date, null, EmployeeType.PART_TIME);
+            
+            System.out.println("testHoursSummaryType2 Actual:" + jsonActualString);
+            
+            jsonActual = (JsonArray) Jsoner.deserialize(jsonActualString);
+        }catch(Exception e) {
+            e.printStackTrace();
+        }
+        assertNotNull(jsonExpected);
+        assertNotNull(jsonActual);
+        assertEquals(jsonExpected, jsonActual);
+    }
+    
 }

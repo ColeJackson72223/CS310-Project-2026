@@ -123,4 +123,19 @@ public class Version2_BadgeCreateDeleteTest {
 
     }
     
+    @Test
+    public void testRevertBadge() {
+        
+        BadgeDAO badgeDAO = daoFactory.getBadgeDAO();
+        
+        Badge b = new Badge("8709982E", "Dent, Judy E");
+        
+        boolean result = badgeDAO.update(b);
+        
+        assertEquals("#8709982E (Dent, Judy E)", b.toString());
+        
+        assertEquals(true, result);
+        
+    }
+    
 }

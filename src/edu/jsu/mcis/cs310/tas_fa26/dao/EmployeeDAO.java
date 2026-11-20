@@ -15,6 +15,9 @@ import java.time.format.DateTimeFormatter;
  */
 public class EmployeeDAO {
 
+    /**
+     * <p>Strings holding sql queries to be called in the class' methods</p>
+     */
     private static final String QUERY_FIND_ID = "SELECT * FROM employee WHERE id = ?";
     private static final String QUERY_FIND_BADGE = "SELECT id FROM employee WHERE badgeid = ?";
     private static final String CREATE = "INSERT INTO employee (firstname, "
@@ -134,6 +137,14 @@ public class EmployeeDAO {
         return employee;
     }
     
+    /**
+     * <p>This method receives an Employee object and adds its information
+     * to the database.</p>
+     * 
+     * @author Isaac Schuler
+     * @param employee
+     * @return Integer id
+     */
     public Integer create(Employee employee) {
         
         Integer id = null;
@@ -197,6 +208,15 @@ public class EmployeeDAO {
         return id;
     }
     
+    /**
+     * <p>This method receives an integer as an argument, finds the 
+     * corresponding employeeid in the database, and removes that employee 
+     * from the database. If removal is successful, the method returns true.</p>
+     * 
+     * @author Isaac Schuler
+     * @param id
+     * @return boolean result
+     */
     public boolean delete(int id) {
         
         boolean result = false;
@@ -233,6 +253,15 @@ public class EmployeeDAO {
         return result;
     }
     
+    /**
+     * <p>This method receives and employee object and updates the information
+     * in the database at the corresponding id. If the data is changed 
+     * successfully, the method returns true.</p>
+     * 
+     * @author Isaac Schuler
+     * @param employee
+     * @return boolean result
+     */
     public boolean update(Employee employee) {
         
         boolean result = false;

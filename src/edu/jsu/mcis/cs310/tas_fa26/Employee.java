@@ -167,7 +167,7 @@ public class Employee implements Jsonable {
         json.put("shift", Jsoner.deserialize(this.shift.toJson(), new JsonObject()));
         return json;
     }
-
+        // Object Serialization completed- Author: Braden Pierce
 }
 
 

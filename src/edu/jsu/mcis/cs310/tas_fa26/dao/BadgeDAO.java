@@ -5,6 +5,9 @@ import java.sql.*;
 
 public class BadgeDAO {
 
+    /**
+     * <p>Strings that hold sql queries to be called in the class' methods</p>
+     */
     private static final String QUERY_FIND = "SELECT * FROM badge WHERE id = ?";
     private static final String CREATE = "INSERT INTO badge (id, description) VALUES (?, ?)";
     private static final String UPDATE = "UPDATE badge SET description = ? WHERE id = ?";
@@ -78,6 +81,14 @@ public class BadgeDAO {
 
     }
     
+    /**
+     * <p>This method accepts a badge object and adds its information to the 
+     * database. Returns true if insertion was successful.</p>
+     * 
+     * @author
+     * @param badge
+     * @return boolean result
+     */
     public boolean create(Badge badge) {
         
         boolean result = false;
@@ -118,6 +129,15 @@ public class BadgeDAO {
         return result;
     }
     
+    /**
+     * <p>This method accepts a badge object and updates the information in
+     * the database at the corresponding badgeid. Returns true if update was
+     * successful.</p>
+     * 
+     * @author
+     * @param badge
+     * @return boolean result
+     */
     public boolean update(Badge badge) {
         
         boolean result = false;
@@ -158,6 +178,15 @@ public class BadgeDAO {
         return result;
     }
     
+    /**
+     * <p>This method accepts a string as an argument and deletes the badge in
+     * the database with the corresponding badgeid. Returns true if delete was
+     * successful.</p>
+     * 
+     * @author Isaac Schuler
+     * @param id
+     * @return boolean result
+     */
     public boolean delete(String id) {
         
         boolean result = false;

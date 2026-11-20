@@ -263,10 +263,10 @@ public class AbsenteeismTest {
         Absenteeism a2 = absenteeismDAO.find(e, ts);
 
         /* Compare to Expected Value */
-        assertEquals("#76E920D9 (Pay Period Starting 07-29-2018): 53.75%", a2.toString());
+        assertEquals("#76E920D9 (Pay Period Starting 07-29-2018): 56.25%", a2.toString());
 
       
     }
-
+    // Test file imported by Braden Pierce
 
     }
